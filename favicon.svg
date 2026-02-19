@@ -1,19 +1,14 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M9.06145 23.1079C5.26816 22.3769 -3.39077 20.6274 1.4173 5.06384C9.6344 6.09939 16.9728 14.0644 9.06145 23.1079Z" fill="url(#paint0_linear_17557_2021)"/>
-<path d="M8.91928 23.0939C5.27642 21.2223 0.78371 4.20891 17.0071 0C20.7569 7.19341 19.6212 16.5452 8.91928 23.0939Z" fill="url(#paint1_linear_17557_2021)"/>
-<path d="M8.91388 23.0788C8.73534 19.8817 10.1585 9.08525 23.5699 13.1107C23.1812 20.1229 18.984 26.4182 8.91388 23.0788Z" fill="url(#paint2_linear_17557_2021)"/>
-<defs>
-<linearGradient id="paint0_linear_17557_2021" x1="3.77557" y1="5.91571" x2="5.23185" y2="21.5589" gradientUnits="userSpaceOnUse">
-<stop stop-color="#18E299"/>
-<stop offset="1" stop-color="#15803D"/>
-</linearGradient>
-<linearGradient id="paint1_linear_17557_2021" x1="12.1711" y1="-0.718425" x2="10.1897" y2="22.9832" gradientUnits="userSpaceOnUse">
-<stop stop-color="#16A34A"/>
-<stop offset="1" stop-color="#4ADE80"/>
-</linearGradient>
-<linearGradient id="paint2_linear_17557_2021" x1="23.1327" y1="15.353" x2="9.33841" y2="18.5196" gradientUnits="userSpaceOnUse">
-<stop stop-color="#4ADE80"/>
-<stop offset="1" stop-color="#0D9373"/>
-</linearGradient>
-</defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 350">
+  <title>icon-ft-on-dp</title>
+  <path d="M175,350A175,175,0,1,0,0,175,175,175,0,0,0,175,350" fill="#20014b"/>
+  <g>
+    <path d="M231,235H115V224H230.94a5.85,5.85,0,0,1,5.64,5.64,5.62,5.62,0,0,1-5.64,5.36" fill="#4fd9d3"/>
+    <path d="M220,257H115V246H219.89a5.62,5.62,0,0,1,5.37,5.64,5.38,5.38,0,0,1-5.37,5.36" fill="#4fd9d3"/>
+    <path d="M231.07,93a5.39,5.39,0,0,1,5.37,5.37,5.62,5.62,0,0,1-5.37,5.63H126V93Z" fill="#4fd9d3"/>
+    <path d="M231.08,115a5.38,5.38,0,0,1,5.37,5.36,5.63,5.63,0,0,1-5.37,5.64H115V115Z" fill="#4fd9d3"/>
+    <path d="M153.29,137a5.86,5.86,0,0,1,5.64,5.64,5.62,5.62,0,0,1-5.64,5.36H104V137Z" fill="#4fd9d3"/>
+    <path d="M240.69,202a5.85,5.85,0,0,1,5.64,5.63,5.63,5.63,0,0,1-5.64,5.37H191V202Z" fill="#4fd9d3"/>
+    <path d="M219.9,159a5.38,5.38,0,0,1,5.36,5.36A5.6,5.6,0,0,1,219.9,170H115V159Z" fill="#4fd9d3"/>
+    <path d="M231,191H126V180H231.15a5.61,5.61,0,0,1,5.36,5.64,5.38,5.38,0,0,1-5.36,5.36" fill="#4fd9d3"/>
+  </g>
 </svg>

@@ -1,69 +1,746 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Setu Docs",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#17B985",
+    "light": "#2EDBA2",
+    "dark": "#0F9B6E"
   },
   "favicon": "/favicon.svg",
+  "background": {
+    "color": {
+      "dark": "#0d1117"
+    }
+  },
+  "appearance": {
+    "default": "light"
+  },
+  "styling": {
+    "codeblocks": "system"
+  },
+  "logo": {
+    "light": "/logo/light.png",
+    "dark": "/logo/dark.png"
+  },
+  "api": {
+    "playground": {
+      "display": "interactive",
+      "proxy": true
+    },
+    "examples": {
+      "languages": ["bash", "python", "javascript", "java"],
+      "prefill": true
+    }
+  },
+  "openapi": [
+    "api-references/payments/bbps.json",
+    "api-references/payments/upi-deeplinks.json",
+    "api-references/payments/umap.json",
+    "api-references/payments/whatsapp-collect.json",
+    "api-references/payments/billpay.json",
+    "api-references/payments/billpay-v1/api-integration.json",
+    "api-references/payments/billpay-v1/pre-built-screens.json",
+    "api-references/payments/billpay-v2/api-integration.json",
+    "api-references/payments/billpay-v2/pre-built-screens.json",
+    "api-references/payments/billpay-v2/mobile-prepaid-recharge.json",
+    "api-references/data/account-aggregator.json",
+    "api-references/data/account-aggregator-v1.json",
+    "api-references/data/insights.json",
+    "api-references/data/insights-v1.json",
+    "api-references/data/insights-v2.json",
+    "api-references/data/pan.json",
+    "api-references/data/aadhar-lite.json",
+    "api-references/data/ekyc.json",
+    "api-references/data/gst.json",
+    "api-references/data/digilocker.json",
+    "api-references/data/esign.json",
+    "api-references/data/uli.json",
+    "api-references/data/bav/penny-drop.json",
+    "api-references/data/bav/reverse-penny-drop.json",
+    "api-references/data/match-apis/name-match.json"
+  ],
   "navigation": {
     "tabs": [
       {
         "tab": "Guides",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Getting Started",
+            "pages": ["index"]
+          },
+          {
+            "group": "BBPS BillCollect",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "payments/bbps/overview",
+              {
+                "group": "Quickstart",
+                "pages": [
+                  "payments/bbps/quickstart/no-code-integration",
+                  {
+                    "group": "API Integration",
+                    "pages": [
+                      "payments/bbps/quickstart/api-integration/fetch-pay",
+                      "payments/bbps/quickstart/api-integration/validate-pay"
+                    ]
+                  }
+                ]
+              },
+              "payments/bbps/go-live",
+              "payments/bbps/notifications",
+              {
+                "group": "Bill Structure",
+                "pages": [
+                  "payments/bbps/bill-structure/special-cases"
+                ]
+              },
+              "payments/bbps/reports",
+              {
+                "group": "Resources",
+                "pages": [
+                  "payments/bbps/resources/oauth",
+                  "payments/bbps/resources/jwt",
+                  "payments/bbps/resources/settlement-object",
+                  "payments/bbps/resources/errors"
+                ]
+              }
             ]
           },
           {
-            "group": "Customization",
+            "group": "BBPS BillPay",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "payments/billpay/overview",
+              {
+                "group": "API Integration",
+                "pages": [
+                  "payments/billpay/api-integration/quickstart",
+                  "payments/billpay/api-integration/apis",
+                  "payments/billpay/api-integration/webhooks",
+                  {
+                    "group": "Paying Bills",
+                    "pages": [
+                      "payments/billpay/api-integration/paying-bills/quickstart",
+                      "payments/billpay/api-integration/paying-bills/remittance_flows_guide",
+                      "payments/billpay/api-integration/paying-bills/customer-convenience-fee",
+                      "payments/billpay/api-integration/paying-bills/bill-payment-options",
+                      "payments/billpay/api-integration/paying-bills/multi-bill-processing",
+                      "payments/billpay/api-integration/paying-bills/plan-mdm-integration"
+                    ]
+                  },
+                  "payments/billpay/api-integration/v2-migration",
+                  "payments/billpay/api-integration/harmonization_of_tat",
+                  "payments/billpay/api-integration/upms",
+                  "payments/billpay/api-integration/objects"
+                ]
+              },
+              {
+                "group": "Pre-built Screens",
+                "pages": [
+                  {
+                    "group": "Quickstart",
+                    "pages": [
+                      "payments/billpay/pre-built-screens/quickstart/website",
+                      "payments/billpay/pre-built-screens/quickstart/android",
+                      "payments/billpay/pre-built-screens/quickstart/iOS",
+                      "payments/billpay/pre-built-screens/quickstart/cross-platform"
+                    ]
+                  },
+                  {
+                    "group": "Custom Payment",
+                    "pages": [
+                      "payments/billpay/pre-built-screens/custom-payment/apis",
+                      "payments/billpay/pre-built-screens/custom-payment/website",
+                      "payments/billpay/pre-built-screens/custom-payment/android",
+                      "payments/billpay/pre-built-screens/custom-payment/iOS",
+                      "payments/billpay/pre-built-screens/custom-payment/cross-platform"
+                    ]
+                  },
+                  "payments/billpay/pre-built-screens/webhooks",
+                  "payments/billpay/pre-built-screens/remitter-details"
+                ]
+              },
+              {
+                "group": "Prepaid Recharge",
+                "pages": [
+                  "payments/billpay/mobile-prepaid-recharge/quickstart",
+                  "payments/billpay/mobile-prepaid-recharge/webhooks"
+                ]
+              },
+              {
+                "group": "MCP Integration",
+                "pages": [
+                  "payments/billpay/mcp/integration-guide",
+                  "payments/billpay/mcp/tools-and-prompts"
+                ]
+              }
             ]
           },
           {
-            "group": "Writing content",
+            "group": "BillPay v1",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "payments/billpay/v1/overview",
+              {
+                "group": "API Integration (v1)",
+                "pages": [
+                  "payments/billpay/v1/api-integration/quickstart",
+                  "payments/billpay/v1/api-integration/apis",
+                  "payments/billpay/v1/api-integration/objects",
+                  "payments/billpay/v1/api-integration/webhooks"
+                ]
+              },
+              {
+                "group": "Pre-built Screens (v1)",
+                "pages": [
+                  {
+                    "group": "Quickstart",
+                    "pages": [
+                      "payments/billpay/v1/pre-built-screens/quickstart/website",
+                      "payments/billpay/v1/pre-built-screens/quickstart/android",
+                      "payments/billpay/v1/pre-built-screens/quickstart/iOS",
+                      "payments/billpay/v1/pre-built-screens/quickstart/cross-platform"
+                    ]
+                  },
+                  {
+                    "group": "Custom Payment",
+                    "pages": [
+                      "payments/billpay/v1/pre-built-screens/custom-payment/apis",
+                      "payments/billpay/v1/pre-built-screens/custom-payment/website",
+                      "payments/billpay/v1/pre-built-screens/custom-payment/android",
+                      "payments/billpay/v1/pre-built-screens/custom-payment/iOS",
+                      "payments/billpay/v1/pre-built-screens/custom-payment/cross-platform"
+                    ]
+                  },
+                  "payments/billpay/v1/pre-built-screens/webhooks"
+                ]
+              }
             ]
           },
           {
-            "group": "AI tools",
+            "group": "WhatsApp Collect",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "payments/whatsapp-collect/overview",
+              "payments/whatsapp-collect/journey",
+              "payments/whatsapp-collect/reminders",
+              "payments/whatsapp-collect/api-integration",
+              "payments/whatsapp-collect/errors"
+            ]
+          },
+          {
+            "group": "UPI DeepLinks",
+            "pages": [
+              "payments/upi-deeplinks/overview",
+              {
+                "group": "Quickstart",
+                "pages": [
+                  "payments/upi-deeplinks/quickstart/go-live"
+                ]
+              },
+              "payments/upi-deeplinks/sdks",
+              "payments/upi-deeplinks/refunds",
+              "payments/upi-deeplinks/reports",
+              "payments/upi-deeplinks/notifications",
+              "payments/upi-deeplinks/third-party-verification",
+              {
+                "group": "Resources",
+                "pages": [
+                  "payments/upi-deeplinks/resources/oauth",
+                  "payments/upi-deeplinks/resources/jwt",
+                  "payments/upi-deeplinks/resources/settlement-object"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "UPI Setu",
+            "pages": [
+              "payments/umap/overview",
+              {
+                "group": "Quickstart",
+                "pages": [
+                  "payments/umap/quickstart/aggregators",
+                  "payments/umap/quickstart/merchants"
+                ]
+              },
+              {
+                "group": "API Integration",
+                "pages": [
+                  "payments/umap/api-integration/aggregators",
+                  "payments/umap/api-integration/merchants"
+                ]
+              },
+              {
+                "group": "Merchant Onboarding",
+                "pages": [
+                  "payments/umap/merchant-onboarding/create-merchant-api",
+                  "payments/umap/merchant-onboarding/check-vpa-availability-api",
+                  "payments/umap/merchant-onboarding/create-vpa-api"
+                ]
+              },
+              {
+                "group": "UPI Payments",
+                "pages": [
+                  {
+                    "group": "Flash",
+                    "pages": [
+                      "payments/umap/payments/flash/create-dqr",
+                      "payments/umap/payments/flash/create-sqr",
+                      "payments/umap/payments/flash/check-status"
+                    ]
+                  },
+                  {
+                    "group": "Collect",
+                    "pages": [
+                      "payments/umap/payments/collect/verify-customer-vpa-api",
+                      "payments/umap/payments/collect/create-collect-request",
+                      "payments/umap/payments/collect/check-status"
+                    ]
+                  },
+                  {
+                    "group": "TPV",
+                    "pages": [
+                      "payments/umap/payments/tpv/create-tpv",
+                      "payments/umap/payments/tpv/check-status",
+                      "payments/umap/payments/tpv/life-cycle"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "UPI Mandates",
+                "pages": [
+                  {
+                    "group": "OneShot",
+                    "pages": [
+                      "payments/umap/mandates/one-shot/create",
+                      "payments/umap/mandates/one-shot/pre-debit-notify",
+                      "payments/umap/mandates/one-shot/execute",
+                      "payments/umap/mandates/one-shot/check-status"
+                    ]
+                  },
+                  {
+                    "group": "Reserve",
+                    "pages": [
+                      "payments/umap/mandates/reserve/create",
+                      "payments/umap/mandates/reserve/execute",
+                      "payments/umap/mandates/reserve/check-status"
+                    ]
+                  },
+                  {
+                    "group": "Recur",
+                    "pages": [
+                      "payments/umap/mandates/recur/create",
+                      "payments/umap/mandates/recur/pre-debit-notify",
+                      "payments/umap/mandates/recur/execute",
+                      "payments/umap/mandates/recur/check-status"
+                    ]
+                  },
+                  {
+                    "group": "ReservePlus",
+                    "pages": [
+                      "payments/umap/mandates/reserve-plus/create",
+                      "payments/umap/mandates/reserve-plus/execute",
+                      "payments/umap/mandates/reserve-plus/check-status"
+                    ]
+                  },
+                  {
+                    "group": "Mandate Operations",
+                    "pages": [
+                      "payments/umap/mandates/generic/update",
+                      "payments/umap/mandates/generic/revoke",
+                      "payments/umap/mandates/generic/pause",
+                      "payments/umap/mandates/generic/unpause"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Refunds and Disputes",
+                "pages": [
+                  "payments/umap/refunds-disputes/create-refund-api",
+                  "payments/umap/refunds-disputes/check-refund-status-api",
+                  "payments/umap/refunds-disputes/fetch-dispute-api"
+                ]
+              },
+              {
+                "group": "Transaction Monitoring",
+                "pages": [
+                  "payments/umap/transaction-monitoring/fetch-payment-api",
+                  "payments/umap/transaction-monitoring/check-status-api",
+                  "payments/umap/transaction-monitoring/check-status-history-api"
+                ]
+              },
+              {
+                "group": "Notifications",
+                "pages": [
+                  "payments/umap/notifications/verify-signature",
+                  "payments/umap/notifications/payments",
+                  {
+                    "group": "Mandates",
+                    "pages": [
+                      "payments/umap/notifications/mandates/create",
+                      "payments/umap/notifications/mandates/update",
+                      "payments/umap/notifications/mandates/revoke",
+                      "payments/umap/notifications/mandates/pause",
+                      "payments/umap/notifications/mandates/unpause",
+                      "payments/umap/notifications/mandates/notify",
+                      "payments/umap/notifications/mandates/execute"
+                    ]
+                  },
+                  "payments/umap/notifications/refunds",
+                  "payments/umap/notifications/customer-vpa-verification"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "KYC",
+            "pages": [
+              "data/kyc/overview",
+              "data/kyc/encryption"
+            ]
+          },
+          {
+            "group": "Aadhaar eSign",
+            "pages": [
+              "data/esign/overview",
+              "data/esign/estamp",
+              "data/esign/quickstart",
+              "data/esign/flexi-esign",
+              "data/esign/pdf-templating",
+              "data/esign/name-match",
+              "data/esign/notifications",
+              "data/esign/error-codes"
+            ]
+          },
+          {
+            "group": "AA Gateway",
+            "pages": [
+              "data/account-aggregator/overview",
+              "data/account-aggregator/quickstart",
+              "data/account-aggregator/multi-aa-gateway",
+              {
+                "group": "API Integration",
+                "pages": [
+                  "data/account-aggregator/api-integration/consent-flow",
+                  "data/account-aggregator/api-integration/data-apis",
+                  "data/account-aggregator/api-integration/notifications",
+                  "data/account-aggregator/api-integration/fip-apis",
+                  "data/account-aggregator/api-integration/account-availability-apis"
+                ]
+              },
+              "data/account-aggregator/consent-object",
+              "data/account-aggregator/fi-data-types",
+              "data/account-aggregator/embed-setu-aa",
+              {
+                "group": "Licenses and Go Live",
+                "pages": [
+                  "data/account-aggregator/licenses-and-go-live/participants-in-aa",
+                  "data/account-aggregator/licenses-and-go-live/licenses",
+                  "data/account-aggregator/licenses-and-go-live/go-live"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "AA Gateway v1",
+            "pages": [
+              "data/account-aggregator/v1/overview",
+              "data/account-aggregator/v1/quickstart",
+              "data/account-aggregator/v1/postman",
+              {
+                "group": "API Integration (v1)",
+                "pages": [
+                  "data/account-aggregator/v1/api-integration/consent-flow",
+                  "data/account-aggregator/v1/api-integration/data-apis",
+                  "data/account-aggregator/v1/api-integration/notifications",
+                  "data/account-aggregator/v1/api-integration/fip-apis"
+                ]
+              },
+              "data/account-aggregator/v1/consent-object",
+              "data/account-aggregator/v1/fi-data-types",
+              {
+                "group": "Migration Guide",
+                "pages": [
+                  "data/account-aggregator/v1/migration-guide/consent-flow",
+                  "data/account-aggregator/v1/migration-guide/data-flow",
+                  "data/account-aggregator/v1/migration-guide/notifications"
+                ]
+              },
+              "data/account-aggregator/v1/embed-setu-aa",
+              {
+                "group": "Licenses and Go Live (v1)",
+                "pages": [
+                  "data/account-aggregator/v1/licenses-and-go-live/participants-in-aa",
+                  "data/account-aggregator/v1/licenses-and-go-live/licenses",
+                  "data/account-aggregator/v1/licenses-and-go-live/go-live"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Insights",
+            "pages": [
+              "data/insights/overview",
+              {
+                "group": "Quickstart",
+                "pages": [
+                  "data/insights/quickstart/postman",
+                  "data/insights/quickstart/api-integration"
+                ]
+              },
+              "data/insights/insights",
+              "data/insights/notifications",
+              "data/insights/error-code"
+            ]
+          },
+          {
+            "group": "Insights v2",
+            "pages": [
+              "data/insights/v2/overview",
+              "data/insights/v2/quickstart",
+              "data/insights/v2/insights",
+              "data/insights/v2/notifications"
+            ]
+          },
+          {
+            "group": "Insights v1",
+            "pages": [
+              "data/insights/v1/overview",
+              {
+                "group": "Quickstart",
+                "pages": [
+                  "data/insights/v1/quickstart/postman",
+                  "data/insights/v1/quickstart/api-integration"
+                ]
+              },
+              "data/insights/v1/insights",
+              "data/insights/v1/notifications"
+            ]
+          },
+          {
+            "group": "Bank Account Verification",
+            "pages": [
+              {
+                "group": "Penny Drop",
+                "pages": [
+                  "data/bav/penny-drop/quickstart",
+                  {
+                    "group": "API Integration",
+                    "pages": [
+                      "data/bav/penny-drop/api-integration/sync",
+                      "data/bav/penny-drop/api-integration/async"
+                    ]
+                  },
+                  "data/bav/penny-drop/notifications"
+                ]
+              },
+              {
+                "group": "Reverse Penny Drop",
+                "pages": [
+                  "data/bav/reverse-penny-drop/quickstart",
+                  "data/bav/reverse-penny-drop/api-integration",
+                  "data/bav/reverse-penny-drop/webhook-authentication"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "PAN Verification",
+            "pages": [
+              "data/pan/quickstart"
+            ]
+          },
+          {
+            "group": "Aadhaar Lite",
+            "pages": [
+              "data/aadhaar-lite/quickstart"
+            ]
+          },
+          {
+            "group": "DigiLocker",
+            "pages": [
+              "data/digilocker/overview",
+              "data/digilocker/quickstart",
+              "data/digilocker/pulldrivinglicense",
+              "data/digilocker/error-codes"
+            ]
+          },
+          {
+            "group": "eKYC",
+            "pages": [
+              "data/ekyc/quickstart"
+            ]
+          },
+          {
+            "group": "GST Verification",
+            "pages": [
+              "data/gst/quickstart"
+            ]
+          },
+          {
+            "group": "ULI",
+            "pages": [
+              "data/uli/quickstart"
+            ]
+          },
+          {
+            "group": "Match APIs",
+            "pages": [
+              {
+                "group": "Name Match",
+                "pages": [
+                  "data/match-apis/name-match/overview",
+                  "data/match-apis/name-match/quickstart",
+                  "data/match-apis/name-match/examples"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "The Bridge",
+            "pages": [
+              "dev-tools/bridge/overview",
+              "dev-tools/bridge/glossary",
+              "dev-tools/bridge/explore-and-configure-products",
+              "dev-tools/bridge/analytics-and-reports",
+              "dev-tools/bridge/settings",
+              "dev-tools/bridge/user-profile"
+            ]
+          },
+          {
+            "group": "The Bridge v1",
+            "pages": [
+              "dev-tools/bridge/v1/overview",
+              {
+                "group": "Reports",
+                "pages": [
+                  "dev-tools/bridge/v1/reports/types"
+                ]
+              },
+              {
+                "group": "Org Settings",
+                "pages": [
+                  "dev-tools/bridge/v1/org-settings/people",
+                  {
+                    "group": "API Keys",
+                    "pages": [
+                      "dev-tools/bridge/v1/org-settings/api-keys/jwt",
+                      "dev-tools/bridge/v1/org-settings/api-keys/oauth"
+                    ]
+                  }
+                ]
+              }
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Payments API",
         "groups": [
           {
-            "group": "API documentation",
-            "pages": [
-              "api-reference/introduction"
-            ]
+            "group": "BBPS BillCollect",
+            "openapi": "api-references/payments/bbps.json"
           },
           {
-            "group": "Endpoint examples",
-            "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
-            ]
+            "group": "UPI DeepLinks",
+            "openapi": "api-references/payments/upi-deeplinks.json"
+          },
+          {
+            "group": "UMAP",
+            "openapi": "api-references/payments/umap.json"
+          },
+          {
+            "group": "WhatsApp Collect",
+            "openapi": "api-references/payments/whatsapp-collect.json"
+          },
+          {
+            "group": "BillPay",
+            "openapi": "api-references/payments/billpay.json"
+          },
+          {
+            "group": "BillPay v1 — API Integration",
+            "openapi": "api-references/payments/billpay-v1/api-integration.json"
+          },
+          {
+            "group": "BillPay v1 — Pre-built Screens",
+            "openapi": "api-references/payments/billpay-v1/pre-built-screens.json"
+          },
+          {
+            "group": "BillPay v2 — API Integration",
+            "openapi": "api-references/payments/billpay-v2/api-integration.json"
+          },
+          {
+            "group": "BillPay v2 — Pre-built Screens",
+            "openapi": "api-references/payments/billpay-v2/pre-built-screens.json"
+          },
+          {
+            "group": "BillPay v2 — Mobile Recharge",
+            "openapi": "api-references/payments/billpay-v2/mobile-prepaid-recharge.json"
+          }
+        ]
+      },
+      {
+        "tab": "Data API",
+        "groups": [
+          {
+            "group": "Account Aggregator",
+            "openapi": "api-references/data/account-aggregator.json"
+          },
+          {
+            "group": "Account Aggregator v1",
+            "openapi": "api-references/data/account-aggregator-v1.json"
+          },
+          {
+            "group": "Insights",
+            "openapi": "api-references/data/insights.json"
+          },
+          {
+            "group": "Insights v2",
+            "openapi": "api-references/data/insights-v2.json"
+          },
+          {
+            "group": "Insights v1",
+            "openapi": "api-references/data/insights-v1.json"
+          },
+          {
+            "group": "BAV — Penny Drop",
+            "openapi": "api-references/data/bav/penny-drop.json"
+          },
+          {
+            "group": "BAV — Reverse Penny Drop",
+            "openapi": "api-references/data/bav/reverse-penny-drop.json"
+          },
+          {
+            "group": "PAN Verification",
+            "openapi": "api-references/data/pan.json"
+          },
+          {
+            "group": "Aadhaar Lite",
+            "openapi": "api-references/data/aadhar-lite.json"
+          },
+          {
+            "group": "GST Verification",
+            "openapi": "api-references/data/gst.json"
+          },
+          {
+            "group": "eKYC",
+            "openapi": "api-references/data/ekyc.json"
+          },
+          {
+            "group": "eSign",
+            "openapi": "api-references/data/esign.json"
+          },
+          {
+            "group": "DigiLocker",
+            "openapi": "api-references/data/digilocker.json"
+          },
+          {
+            "group": "Name Match",
+            "openapi": "api-references/data/match-apis/name-match.json"
+          },
+          {
+            "group": "ULI",
+            "openapi": "api-references/data/uli.json"
           }
         ]
       }
@@ -71,52 +748,103 @@
     "global": {
       "anchors": [
         {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
+          "anchor": "API Status",
+          "href": "https://status.setu.co",
+          "icon": "signal"
         },
         {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
+          "anchor": "Support",
+          "href": "https://setu.co/contact-sales",
+          "icon": "headset"
         }
       ]
     }
   },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
   "navbar": {
     "links": [
       {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
+        "label": "Dashboard",
+        "href": "https://bridge.setu.co"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
+      "label": "Get Started",
+      "href": "https://bridge.setu.co/signup"
     }
   },
+  "redirects": [
+    { "source": "/payments/cou", "destination": "/payments/billpay/overview" },
+    { "source": "/cou/api", "destination": "/payments/billpay/overview" },
+    { "source": "/payments/umap", "destination": "/payments/umap/overview" },
+    { "source": "/payments/bbps", "destination": "/payments/bbps/overview" },
+    { "source": "/payments/bbps/quickstart/csv", "destination": "/payments/bbps/quickstart/no-code-integration" },
+    { "source": "/payments/bbps/resources/reports", "destination": "/payments/bbps/reports" },
+    { "source": "/payments/bbps/resources/generate-token", "destination": "/payments/bbps/resources/oauth" },
+    { "source": "/payments/bbps/resources/split-settlement", "destination": "/payments/bbps/resources/settlement-object" },
+    { "source": "/payments/bbps/quickstart/go-live", "destination": "/payments/bbps/go-live" },
+    { "source": "/payments/billpay", "destination": "/payments/billpay/overview" },
+    { "source": "/payments/billpay/quickstart/website", "destination": "/payments/billpay/pre-built-screens/quickstart/website" },
+    { "source": "/payments/billpay/quickstart/android", "destination": "/payments/billpay/pre-built-screens/quickstart/android" },
+    { "source": "/payments/billpay/quickstart/ios", "destination": "/payments/billpay/pre-built-screens/quickstart/iOS" },
+    { "source": "/payments/billpay/api-integration", "destination": "/payments/billpay/api-integration/quickstart" },
+    { "source": "/payments/billpay/v1/api-integration", "destination": "/payments/billpay/v1/api-integration/quickstart" },
+    { "source": "/payments/billpay/pre-built-screens", "destination": "/payments/billpay/pre-built-screens/quickstart/website" },
+    { "source": "/payments/billpay/mobile-prepaid-recharge", "destination": "/payments/billpay/mobile-prepaid-recharge/quickstart" },
+    { "source": "/payments/upi-deeplinks", "destination": "/payments/upi-deeplinks/overview" },
+    { "source": "/payments/upi-deeplinks/resources/split-settlement", "destination": "/payments/upi-deeplinks/resources/settlement-object" },
+    { "source": "/payments/upi-deeplinks/resources/generate-token", "destination": "/payments/upi-deeplinks/resources/oauth" },
+    { "source": "/payments/umap/payments/intent-qr", "destination": "/payments/umap/payments/flash" },
+    { "source": "/payments/umap/payments/collect-request", "destination": "/payments/umap/payments/collect" },
+    { "source": "/payments/umap/mandates/otm", "destination": "/payments/umap/mandates/one-shot" },
+    { "source": "/payments/umap/mandates/recurring", "destination": "/payments/umap/mandates/recur" },
+    { "source": "/payments/umap/mandates/single-block-multi-debit", "destination": "/payments/umap/mandates/reserve-plus" },
+    { "source": "/payments/whatsapp-collect", "destination": "/payments/whatsapp-collect/overview" },
+    { "source": "/data/identity", "destination": "/data/kyc/overview" },
+    { "source": "/data/identity/overview", "destination": "/data/kyc/overview" },
+    { "source": "/data/kyc", "destination": "/data/kyc/overview" },
+    { "source": "/data/insights", "destination": "/data/insights/overview" },
+    { "source": "/data/bank-statement-analyser", "destination": "/data/insights/overview" },
+    { "source": "/data/bank-statement-analyser/overview", "destination": "/data/insights/overview" },
+    { "source": "/data/bank-statement-analyser/quickstart", "destination": "/data/insights/quickstart/postman" },
+    { "source": "/data/bav", "destination": "/data/bav/penny-drop/quickstart" },
+    { "source": "/data/bav/quickstart", "destination": "/data/bav/penny-drop/quickstart" },
+    { "source": "/data/bav/penny-drop", "destination": "/data/bav/penny-drop/quickstart" },
+    { "source": "/data/bav/reverse-penny-drop", "destination": "/data/bav/reverse-penny-drop/quickstart" },
+    { "source": "/data/pan", "destination": "/data/pan/quickstart" },
+    { "source": "/data/esign", "destination": "/data/esign/overview" },
+    { "source": "/data/digilocker", "destination": "/data/digilocker/overview" },
+    { "source": "/data/gst", "destination": "/data/gst/quickstart" },
+    { "source": "/data/ekyc", "destination": "/data/ekyc/quickstart" },
+    { "source": "/data/match-apis", "destination": "/data/match-apis/name-match/overview" },
+    { "source": "/data/match-apis/name-match", "destination": "/data/match-apis/name-match/overview" },
+    { "source": "/data/uli", "destination": "/data/uli/quickstart" },
+    { "source": "/data/account-aggregator", "destination": "/data/account-aggregator/overview" },
+    { "source": "/dev-tools/bridge", "destination": "/dev-tools/bridge/overview" },
+    { "source": "/dev-tools/bridge/v1", "destination": "/dev-tools/bridge/v1/overview" },
+    { "source": "/collect/biller/bbps", "destination": "/payments/bbps/overview" },
+    { "source": "/collect/biller/upi-deep-links", "destination": "/payments/upi-deeplinks/overview" },
+    { "source": "/collect", "destination": "/payments/bbps/overview" },
+    { "source": "/cou", "destination": "/payments/billpay/overview" },
+    { "source": "/sample-category/sample-product", "destination": "/payments/bbps/overview" },
+    { "source": "/docs-components", "destination": "/payments/bbps/overview" },
+    { "source": "/setu-bot", "destination": "/payments/bbps/overview" },
+    { "source": "/data/aadhaar-lite", "destination": "/data/aadhaar-lite/quickstart" },
+    { "source": "/payments/billpay/user-events", "destination": "/payments/billpay/pre-built-screens/webhooks" },
+    { "source": "/data/bav/penny-drop/overview", "destination": "/data/bav/penny-drop/quickstart" },
+    { "source": "/payments/umap/notifications/disputes", "destination": "/payments/umap/refunds-disputes/fetch-dispute-api" }
+  ],
+  "feedback": {
+    "thumbsRating": true
+  },
   "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
+    "options": ["copy", "view"]
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "github": "https://github.com/SetuHQ",
+      "linkedin": "https://linkedin.com/company/setuhq",
+      "x": "https://x.com/setuhq"
     }
   }
 }

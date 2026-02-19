@@ -1,0 +1,736 @@
+---
+sidebar_title: API integration
+page_title: RPD API integration
+order: 2
+visible_in_sidebar: true
+---
+
+## API Integration
+
+Below is a quick summary of the APIs you need to start integrating with for bank verification using Reverse Penny Drop (RPD).
+
+Here are the things you will need for this integration—
+
+-   Sandbox — `https://dg-sandbox.setu.co`
+-   Production — `https://dg.setu.co`
+-   Headers — `x-client-id`, `x-client-secret` and `x-product-instance-id`
+-   Webhook endpoint: You need to create a [webhook url](#notifications---webhooks) on your server. Once configured, Setu will send notifications to that URL.
+
+<Tip>
+    To get started quickly, you can setup a mock API endpoint using 
+    <a href="https://beeceptor.com/" target="_blank">
+        Beeceptor
+    </a>
+    . This will help you understand the notification flow before you start to implement
+    it on your server.
+</Tip>
+
+<hr class="primary" />
+
+### Create reverse penny drop request
+
+Send a `POST` request to the `/api/verify/ban/reverse` endpoint to create a reverse penny drop request.
+
+#### Request Body
+
+You can include the following parameters in the request body:
+
+##### Optional Parameters
+
+-   `redirectionConfig`: Configuration for redirect behavior after transaction completion
+    -   `redirectUrl`: The URL where the user will be redirected after the transaction (e.g., "https://example.com")
+    -   `timeout`: Duration in seconds to wait before redirection occurs (e.g., 30)
+
+-   `additionalData`: Additional information to be included with the request. `additionalData` should be simple key-value pairs (string value only).
+<Warning>
+    You can expect this additionalData as part of a JSON body when we notify
+    you with bank account verification details over webhook, or when you use our 
+    <code>GET</code> details API.
+</Warning>
+
+##### Request Headers
+
+`Content-Type`: `application/json` (optional, required when sending request body)
+
+##### Example Request
+
+```json
+        "additionalData": {
+            "customField": "value"
+        },
+        "redirectionConfig": {
+            "redirectUrl": "https://example.com",
+            "timeout": 30
+        }
+    
+```
+<br />
+
+If successful, you will get a JSON response. Two of the fields in the response would be
+
+-   `upiLink`, a UPI intent link starting with `upi://`
+-   `shortUrl`, a link starting with `https://` and an image with a QR code
+
+<b>We recommend showing the QR code on desktop devices so that a user can use their phone to scan QR and pay. For mobile phones, it's recommended to use the UPI intent link to pay on the same device.</b>
+
+-   If you want PSP specific link. Read the <a target="_blank" href="/data/bav/reverse-penny-drop/quickstart#faqs">FAQ</a>.
+
+<Tip>
+    Notify your user, that they should pay from the account they want to use on
+    your platform (if their primary account has to be verified for such usage).
+</Tip>
+<br />
+
+<Warning>
+    Once payment is done, the payment link expires, and cannot be reused again.
+    The link can also expire if your customer hasn't paid in 24hrs—in this case
+    you will be notified of the status of the request, which will be 
+    <b>BAV_REVERSE_PENNY_DROP_EXPIRED</b>.
+</Warning>
+<br />
+
+<b>Types of statuses</b>
+
+-   `BAV_REVERSE_PENNY_DROP_CREATED`, if request was created successfully.
+-   `BAV_REVERSE_PENNY_DROP_FAILED`, something went wrong. A payment should not be attempted with this request id.
+-   `BAV_REVERSE_PENNY_DROP_EXPIRED`, upon expiry of payment link for customer. No payments can be done with expired links. The expiry is triggered as per the specified `validUpto` field or within 24 hours, whichever comes first.
+-   `BAV_REVERSE_PENNY_DROP_PAYMENT_SUCCESSFUL`, when your user has successfully paid, and Setu’s banking partner has sent a credit alert with bank account details.
+-   `BAV_REVERSE_PENNY_DROP_PII_PURGED`, Indicates a successful transaction where all PII has been purged. Purge occurs automatically post successful webhook delivery or in batch within 1–2 days.
+-   `BAV_REVERSE_PENNY_DROP_PAYMENT_FAILED`, when an issue occurs during payment by your user or at Setu’s banking partner’s end. The payment, if made, will be auto-refunded.
+
+<Warning>
+    In some cases when our banking partner doesn't send us credit alerts, the
+    status may still show as <code>BAV_REVERSE_PENNY_DROP_CREATED</code>.
+</Warning>
+
+<br />
+
+
+#### 201
+
+                            <p>
+                                `CREATED` RPD
+                                request created.
+                            </p>
+                            <hr />
+                            <h5>Request</h5>
+```json
+POST  /api/verify/ban/reverse
+ 
+{
+    "additionalData": { // optional
+        "key1": "value1",
+        "key2": "value2"
+    }
+}
+ 
+```
+                            <hr />
+                            <h5>Response</h5>
+```json
+{
+    "id": "1b740e7a-5a81-4b88-ad43-110a08935286",
+    "shortUrl": "https://sandbox.bills.pe/wh9kk4mwuktg",
+    "status": "BAV_REVERSE_PENNY_DROP_CREATED",
+    "traceId": "1-640f227f-784ece1c005e4f9e653947ca",
+    "upiBillId": "1114053970646533628",
+    "upiLink": "upi://pay?pa=bauvatest@kaypay&pn=BauvaTest&am=1.00&tr=1114053970646533628&tn=Account%20Verification&cu=INR&mode=04",
+    "validUpto": "2023-03-13T13:20:52.277688"
+} 
+```
+                            <Tip>
+                                Note: This 'id' is your 'requestId'. Please use
+                                this 'requestId' for rest the API reference.
+                            </Tip>
+
+#### 400
+
+                            <p>
+                                `BAD REQUEST` 
+                                additionalData should be simple key-value pairs
+                                (string value only)
+                            </p>
+                            <hr />
+                            <h5>Request</h5>
+```json
+POST  /api/verify/ban/reverse
+ 
+{
+    "additionalData": { 
+        "key1":  {
+            "nested_key1": "nested_value1"
+        }
+    }
+}
+ 
+```
+                            <hr />
+                            <h5>Response</h5>
+```json
+{
+    "error": {
+        "code": "bad_request",
+        "detail": "Please refer to our docs to send an appropriate request",
+        "traceId": "..."
+    }
+}
+```
+
+#### 500
+
+                            <p>
+                                `INTERNAL SERVER ERROR` 
+                                Internal service error or upstream service
+                                failure while processing request
+                            </p>
+                            <hr />
+                            <h5>Request</h5>
+```json
+POST  /api/verify/ban/reverse
+ 
+{
+    "additionalData": { // optional
+        "key1": "value1",
+        "key2": "value2"
+    }
+}
+ 
+```
+                            <hr />
+                            <h5>Response</h5>
+```json
+{
+  "error": {
+      "code": "internal_server_error", // or upstream_service_error
+      "detail": "Internal Server Error. Please reach out to support along with the traceId.",
+      "traceId": "..."
+    }
+} 
+```
+
+<hr class="tertiary" />
+
+### Mock payment
+
+This API lets you test the end to end flow without an actual payment. This will send a webhook to the callback URL you have configured with us.
+
+<Warning>
+    Use this API only on sandbox/UAT. This endpoint is disabled on 
+    <b>production</b> environment.
+</Warning>
+
+
+#### 200
+
+                            <p>
+                                `SUCCSS` 
+                                Successfully Mocked. If you already configured
+                                webhook url, you should receive a webhook.
+                            </p>
+                            <hr />
+                            <h5>Request</h5>
+```json
+POST  /api/verify/ban/reverse/mock_payment/:requestId
+                                
+{
+    "paymentStatus": "successful" // or 'expired'. Default = 'successful'
+}
+                                
+                                
+```
+                            <hr />
+                            <h5>Response</h5>
+```json
+{
+    "success": true,
+    "traceId": "1-640f2285-2b2b250015fb3d3a6939db8b"
+}
+```
+
+#### 400
+
+                            <p>
+                                `BAD REQUEST`
+                                {"Invalid request payload"}
+                            </p>
+                            <hr />
+                            <h5>Request</h5>
+```json
+POST  /api/verify/ban/reverse/mock_payment/:requestId
+{
+    "paymentStatus": "xyz" 
+}
+```
+                            <hr />
+                            <h5>Response</h5>
+```json
+{
+    "error": {
+        "code": "invalid_payload",
+        "detail": "paymentStatus should be 'expired' or 'successful'",
+        "traceId": "9841613c-c16a-4685-a6a3-3717ee8f9b4a"
+    }
+}
+```
+
+#### 500
+
+                            <p>
+                                `INTERNAL SERVER ERROR` 
+                                Internal service error or upstream service
+                                failure while processing request
+                            </p>
+                            <hr />
+                            <h5>Request</h5>
+```json
+POST  /api/verify/ban/reverse/mock_payment/:requestId
+```
+                            <hr />
+                            <h5>Response</h5>
+```json
+{
+  "error": {
+      "code": "internal_server_error", // or upstream_service_error
+      "detail": "Internal Server Error. Please reach out to support along with the traceId.",
+      "traceId": "..."
+    }
+} 
+```
+
+<hr class="tertiary" />
+
+### Redirection Behavior
+
+After the transaction is completed, the user will be automatically redirected to the specified `redirectUrl` based on the transaction status:
+
+-   Successful transaction: Redirection after 5 seconds
+-   Failed transaction: Redirection after 5 seconds
+-   Timeout: Redirection occurs after the specified timeout period (in seconds)
+
+<Tip>
+   When using the <b>shortUrl</b> on mobile devices <b>(not recommended)</b>, notify your <b>mobile users</b> that
+   they will need to manually return to their browser after completing the payment
+   in their UPI app to be redirected to the specified <b>redirectUrl</b>.
+   The redirection will not happen automatically when the user is in the UPI app.
+</Tip>
+
+<hr class="tertiary" />
+
+### Notifications / Webhooks
+
+Below is a summary of the notifications that need to be processed on your server by exposing an endpoint for Setu to send an HTTP POST request with 5 exponential backoff retries.
+
+<Tip>
+    Please send back HTTP 200 status code if the request sent was processed
+    correctly to avoid receiving multiple notifications for the same payment
+    event. Response body is ignored.
+</Tip>
+
+<br />
+
+Setu provides webhook authentication. For more details, refer to <a href="/data/bav/reverse-penny-drop/webhook-authentication" target="_blank">webhook-authentication</a>
+
+<hr />
+
+##### 1. RPD_VERIFICATION_UPDATE Webhook
+
+This webhook is sent when the end user makes a payments.
+
+_`accountType` can be `BANK_ACCOUNT`, `PPI` or `UNKNOWN`_
+
+-   `PPI`, if the payment happened from a PPI (Pre Paid Instrument) account and not a valid bank account
+-   `BANK_ACCOUNT`, if the payment happened from a valid bank account and the IFSC is in the RBI database
+-   `UNKNOWN`, if the payment happened from a bank account who's IFSC is not in the RBI database
+
+<Tip>
+    If the bank account is classified as PPI, then it is for sure a PPI
+    instrument and for majority of the use cases consider it an invalid bank
+    account since money movement doesn't happen when trying to deposit an amount
+    through IMPS/NEFT/RTGS. There can be PPI instruments that come up as
+    <code>UNKNOWN</code>, please notify us at [support@setu.co](support@setu.co)
+</Tip>
+
+<br />
+
+_`bankAccountType` is an optional data field, you may not receive the value always. (Please contact with Setu team to know more about this feature.)_
+_The value can be `SAVINGS`, `CURRENT`, `NRO`, `NRE`_
+
+###### Examples
+
+
+    Example 1
+
+
+<Accordion title="In case of successful bank verification">
+    <hr />
+```json
+{
+    "event"     : "RPD_VERIFICATION_UPDATE", 	
+    "timeStamp" : "2021-11-12T00:12:29+05:30",
+    "data"        : {
+        "rpd" : {
+            "success"   : true,
+            "id"        : "7097e53a-ba29-48a2-983d-878433b4f33e", // the RPD request id
+            "upiBillId" : "907442106379798024",
+            "data"      : {
+                "bankAccountName"   : "Eve",
+                "bankAccountIfsc"   : "SBIN0000001",
+                "bankAccountNumber" : "48097036412",
+                "payerVpa"          : "test@upi"
+                "accountType"       : "BANK_ACCOUNT", // or UNKNOWN or PPI
+                "bankAccountType"   :  "SAVINGS" // Optional, can be null
+                "ifscCrossCheck"    : true,
+                "ifscDetails"       : {
+                    "address": "EXPRESS TOWERS,GROUND FLOOR,NARIMAN POINT,MUMBAI 400021",
+                    "branch": "Development Bank of Singapore IMPS",
+                    "center": "MUMBAI",
+                    "city": "MUMBAI",
+                    "contact": "+912266388888",
+                    "district": "MUMBAI",
+                    "imps": "true",
+                    "iso3166": "IN-MH",
+                    "micr": "400641002",
+                    "name": "Development Bank of Singapore",
+                    "neft": "true",
+                    "rtgs": "true",
+                    "state": "MAHARASHTRA",
+                    "swift": "",
+                    "upi": "true"
+                }
+            }
+            "additionalData": { // if you have specified while creating RPD request 
+            "key1" : "value1",
+            "key2" : "value2"
+            }
+        }
+    }
+    "traceId"   : "7097e53a-baq9-4122-9d3d-8s8433b4f33e",
+}
+
+```
+</Accordion>
+
+
+    Example 2
+
+
+<Accordion title="In case of failed bank verification">
+    <hr />
+```json
+{
+    "event"     : "RPD_VERIFICATION_UPDATE", 	
+    "traceId"   : "7097e53a-baq9-4122-9d3d-8s8433b4f33e",
+    "timeStamp" : "2021-11-12T00:12:29+05:30",
+    "data"      : {
+        "rpd" : {
+            "success"   : false,
+            "id"        : "7097e53a-ba29-48a2-983d-878433b4f33e",
+            "upiBillId" : "907442106379798024",
+            "data"      : null,
+            "error"     : {
+                "code"   : "BAV_REVERSE_PENNY_DROP_EXPIRED",  // or BAV_REVERSE_PENNY_DROP_FAILED
+                "detail" : "Expired or failed"
+            },
+        }
+    }
+}
+
+```
+</Accordion>
+
+
+    Example 3
+
+
+<Accordion title="In case of PII purged">
+    <hr />
+```json
+{
+  "data": {
+    "rpd": {
+      "success": true,
+      "id": "1af36b4e-681e-48a2-a15c-3b92da00e4c4",
+      "upiBillId": "1005100812449350916",
+      "data": null,
+      "additionalData": {
+        "key1": value1,
+        "key2": value2
+      },
+      "receiptId": "RPD_REC_12345",
+      "transactionId": "RPD_TXN_67890",
+      "status": "BAV_REVERSE_PENNY_DROP_PII_PURGED"
+    }
+  },
+  "event": "RPD_VERIFICATION_UPDATE",
+  "status": "BAV_REVERSE_PENNY_DROP_PII_PURGED",
+  "traceId": "1-6348f366-55c47bbe132d78441bbe4623",
+  "productInstanceId": "prod_inst_123",
+  "timeStamp": "2023-10-27T10:00:00+05:30"
+}
+
+```
+</Accordion>
+
+##### 2. RPD_DEBIT_ATTEMPT_FAILED Webhook
+
+This webhook is sent when the end user tries to make a payments but the debit fails due to some reason.
+
+<Accordion title="statusCode of this event can be one of the following:">
+<table>
+    <tr>
+        <th>statusCode</th>
+        <th>statusDescription</th>
+    </tr>
+    <tr>
+        <td>R01</td>
+        <td>The customer's debit attempt failed.</td>
+    </tr>
+    <tr>
+        <td>R02</td>
+        <td>Payment authorization took too long.</td>
+    </tr>
+    <tr>
+        <td>R03</td>
+        <td>The customer's bank is taking too long to respond.</td>
+    </tr>
+    <tr>
+        <td>R04</td>
+        <td>The debit process took too long.</td>
+    </tr>
+    <tr>
+        <td>R05</td>
+        <td>Connection timed out during the credit request process.</td>
+    </tr>
+    <tr>
+        <td>R06</td>
+        <td>The transaction exceeds the risk threshold.</td>
+    </tr>
+    <tr>
+        <td>R07</td>
+        <td>The customer's bank is unavailable.</td>
+    </tr>
+    <tr>
+        <td>R08</td>
+        <td>This transaction isn't permitted for the beneficiary.</td>
+    </tr>
+    <tr>
+        <td>R09</td>
+        <td>Connection timed out during the debit request process.</td>
+    </tr>
+    <tr>
+        <td>R12</td>
+        <td>Beneficiary bank response time is too high.</td>
+    </tr>
+    <tr>
+        <td>R13</td>
+        <td>The total debit amount exceeded the set limit.</td>
+    </tr>
+    <tr>
+        <td>R14</td>
+        <td>Transaction details mismatch.</td>
+    </tr>
+    <tr>
+        <td>R16</td>
+        <td>
+            The requested function is not supported for the beneficiary.
+        </td>
+    </tr>
+    <tr>
+        <td>R20</td>
+        <td>
+            Receiver/beneficiary is not available, causing a timeout.
+        </td>
+    </tr>
+    <tr>
+        <td>R22</td>
+        <td>The debit acknowledgement was not received.</td>
+    </tr>
+    <tr>
+        <td>R25</td>
+        <td>Duplicate transaction request.</td>
+    </tr>
+    <tr>
+        <td>R100</td>
+        <td>Any other upstream server error.</td>
+    </tr>
+</table>
+</Accordion>
+
+###### Examples
+
+
+    Example 1
+
+
+<Accordion title="In case of customer's debit attempt failed">
+        <hr />
+```json
+{
+  "data": {
+    "rpd": {
+      "id": "178ce32b-bf43-4797-9423-027d3722df08",
+      "additionalData": null, // customer's own data if they provided
+      "statusCode":  "R01",
+      "statusDescription": "The customer's debit attempt failed." 
+    }
+  },
+  "event": "RPD_DEBIT_ATTEMPT_FAILED",
+  "timeStamp": "2023-08-24T12:59:11.427233"
+}
+
+```
+</Accordion>
+
+<hr class="tertiary" />
+
+#### Get Details API
+
+This is an optional API. This API lets you know the bank verification status.
+
+<Tip>
+    Note: It should not be used for polling but only for specific use cases. For
+    example: if you're not receiving successful webhook for a customer and want
+    to know if the customer has made the INR 1 payment for bank verification or
+    not.
+</Tip>
+<br />
+<Warning>
+    Note: Data will be purged after receiving a 2xx status code from the
+    webhook. In the case of a non-2xx status code, the data will be purged after
+    24 hours.
+</Warning>
+
+
+#### 200
+
+                                <p>
+                                    `Success` Bank
+                                    verification status and bank details (if
+                                    available).
+                                </p>
+                                <hr />
+                                <h5>Request</h5>
+```json
+GET  /api/verify/ban/reverse/:requestId
+```
+                                <hr />
+                                <h5>Response</h5>
+```json
+{
+    "status": "BAV_REVERSE_PENNY_DROP_PAYMENT_SUCCESSFUL", // or, BAV_REVERSE_PENNY_DROP_CREATED, BAV_REVERSE_PENNY_DROP_EXPIRED, BAV_REVERSE_PENNY_DROP_PII_PURGED, BAV_REVERSE_PENNY_DROP_PAYMENT_FAILED
+    "data": { // null if status is BAV_REVERSE_PENNY_DROP_PII_PURGED and data is purged
+        "accountType": "BANK_ACCOUNT",
+        "bankAccountType":  "SAVINGS" // Optional, can be null
+        "bankAccountIfsc": "SBIN0000539",
+        "bankAccountName": "Noresh",
+        "bankAccountNumber": "9009120939129",
+        "ifscCrossCheck": true,
+        "ifscDetails": {
+            "address": "M V ROAD ANDHERI E MUMBAI MAHARASHTRA",
+            "branch": "ANDHERI (EAST)",
+            "center": "GREATER BOMBAY",
+            "city": "MUMBAI",
+            "contact": "",
+            "district": "GREATER BOMBAY",
+            "imps": "true",
+            "iso3166": "IN-MH",
+            "micr": "400002002",
+            "name": "State Bank of India",
+            "neft": "true",
+            "rtgs": "true",
+            "state": "MAHARASHTRA",
+            "swift": "",
+            "upi": "true"
+        },
+        "payerVpa": "customer@vpa"
+    },
+    "id": "1b740e7a-5a81-4b88-ad43-110a08935286",
+    "shortUrl": "https://sandbox.bills.pe/wh9kk4mwuktg",
+    "upiBillId": "1114053970646533628",
+    "upiLink": "upi://pay?pa=bauvatest@kaypay&pn=BauvaTest&am=1.00&tr=1114053970646533628&tn=Account%20Verification&cu=INR&mode=04",
+    "validUpto": "2023-03-13T13:20:52.277688"
+    "traceId": "1-640f228a-4dded97e470971343adae3da",
+    "additionalData": {
+        "key1": "value1"
+        "key2": "value2"
+    },
+}
+```
+
+#### 200
+
+                                <p>
+                                    `Success` Bank
+                                    verification status and bank details (if
+                                    available).
+                                </p>
+                                <hr />
+                                <h5>Request</h5>
+```json
+GET  /api/verify/ban/reverse/:requestId
+```
+                                <hr />
+                                <h5>Response</h5>
+```json
+{
+    "status": "BAV_REVERSE_PENNY_DROP_PII_PURGED",
+    "data": null,
+    "id": "1b740e7a-5a81-4b88-ad43-110a08935286",
+    "shortUrl": "https://sandbox.bills.pe/wh9kk4mwuktg",
+    "upiBillId": "1114053970646533628",
+    "upiLink": "upi://pay?pa=bauvatest@kaypay&pn=BauvaTest&am=1.00&tr=1114053970646533628&tn=Account%20Verification&cu=INR&mode=04",
+    "validUpto": "2023-03-13T13:20:52.277688"
+    "traceId": "1-640f228a-4dded97e470971343adae3da",
+    "additionalData": {
+        "key1": "value1"
+        "key2": "value2"
+    },
+}
+```
+
+#### 404
+
+                            <p>
+                                `NOT FOUND` Request
+                                id not found.
+                            </p>
+                            <hr />
+                            <h5>Request</h5>
+```json
+GET  /api/verify/ban/reverse/:requestId
+```
+                            <hr />
+                            <h5>Response</h5>
+```json
+{
+  "error": {
+    "code": "request_not_found",
+    "detail": "Unable to find the BAV reverse penny drop request.",
+    "traceId": "..."
+  }
+} 
+```
+
+#### 500
+
+                            <p>
+                                `INTERNAL SERVER ERROR` 
+                                Internal service error or upstream service
+                                failure while processing request
+                            </p>
+                            <hr />
+                            <h5>Request</h5>
+```json
+GET  /api/verify/ban/reverse/:requestId
+```
+                            <hr />
+                            <h5>Response</h5>
+```json
+{
+  "error": {
+      "code": "internal_server_error", // or upstream_service_error
+      "detail": "Internal Server Error. Please reach out to support along with the traceId.",
+      "traceId": "..."
+    }
+} 
+```

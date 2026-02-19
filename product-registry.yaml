@@ -1,0 +1,390 @@
+# Setu Documentation — Product Registry
+# Single source of truth for all documented products
+#
+# This file tracks every product's versioning, OpenAPI specs, ownership,
+# and status. Reference this when adding products, updating versions,
+# or validating migration completeness.
+#
+# Last updated: 2026-02-17
+
+products:
+
+  # ============================================================
+  # PAYMENTS
+  # ============================================================
+
+  - name: "BBPS BillCollect"
+    path: "payments/bbps"
+    category: "payments"
+    status: "active"
+    default_version: null  # not versioned
+    versions: []
+    openapi_specs:
+      - file: "api-references/payments/bbps.json"
+        original_format: "swagger-2.0"
+        conversion_required: true
+        converted: false
+    owner: "payments-team"
+    base_urls:
+      production: "https://prod.setu.co"
+      sandbox: "https://sandbox.setu.co"
+    visible_in_sidebar: true
+    page_count: 15  # approximate
+
+  - name: "BBPS BillPay"
+    path: "payments/billpay"
+    category: "payments"
+    status: "active"
+    default_version: "v2"
+    versions:
+      - version: "v2"
+        status: "active"
+        path: "payments/billpay"  # root = default
+        openapi_specs:
+          - file: "api-references/payments/billpay.json"
+            original_format: "swagger-2.x-implicit"
+            conversion_required: true
+            converted: false
+            scope: "general"
+          - file: "api-references/payments/billpay-v2/api-integration.json"
+            original_format: "openapi-3.0.1"
+            conversion_required: false
+            scope: "api-integration"
+          - file: "api-references/payments/billpay-v2/pre-built-screens.json"
+            original_format: "openapi-3.0.1"
+            conversion_required: false
+            scope: "pre-built-screens"
+          - file: "api-references/payments/billpay-v2/mobile-prepaid-recharge.json"
+            original_format: "openapi-3.0.1"
+            conversion_required: false
+            scope: "mobile-prepaid-recharge"
+      - version: "v1"
+        status: "deprecated"
+        path: "payments/billpay/v1"
+        openapi_specs:
+          - file: "api-references/payments/billpay-v1/api-integration.json"
+            original_format: "openapi-3.0.1"
+            conversion_required: false
+            scope: "api-integration"
+          - file: "api-references/payments/billpay-v1/pre-built-screens.json"
+            original_format: "openapi-3.0.1"
+            conversion_required: false
+            scope: "pre-built-screens"
+    owner: "payments-team"
+    base_urls:
+      production: "https://prod.setu.co"
+      sandbox: "https://sandbox.setu.co"
+    visible_in_sidebar: true
+    page_count: 40  # approximate (both versions)
+
+  - name: "WhatsApp Collect"
+    path: "payments/whatsapp-collect"
+    category: "payments"
+    status: "active"
+    default_version: null
+    versions: []
+    openapi_specs:
+      - file: "api-references/payments/whatsapp-collect.json"
+        original_format: "swagger-2.x-implicit"
+        conversion_required: true
+        converted: false
+    owner: "payments-team"
+    base_urls:
+      production: "https://prod.setu.co"
+      sandbox: "https://sandbox.setu.co"
+    visible_in_sidebar: true
+    page_count: 5
+
+  - name: "UPI DeepLinks"
+    path: "payments/upi-deeplinks"
+    category: "payments"
+    status: "active"
+    default_version: null
+    versions: []
+    openapi_specs:
+      - file: "api-references/payments/upi-deeplinks.json"
+        original_format: "swagger-2.0"
+        conversion_required: true
+        converted: false
+    owner: "payments-team"
+    base_urls:
+      production: "https://prod.setu.co"
+      sandbox: "https://sandbox.setu.co"
+    visible_in_sidebar: true
+    page_count: 12
+
+  - name: "UPI Setu (UMAP)"
+    path: "payments/umap"
+    category: "payments"
+    status: "active"
+    default_version: null
+    versions: []
+    openapi_specs:
+      - file: "api-references/payments/umap.json"
+        original_format: "openapi-3.0.3"
+        conversion_required: false
+    owner: "payments-team"
+    base_urls:
+      production: "https://prod.setu.co"
+      sandbox: "https://sandbox.setu.co"
+    visible_in_sidebar: true
+    page_count: 45
+
+  # ============================================================
+  # DATA
+  # ============================================================
+
+  - name: "KYC"
+    path: "data/kyc"
+    category: "data"
+    status: "active"
+    default_version: null
+    versions: []
+    openapi_specs: []  # hub page, no spec
+    owner: "data-team"
+    base_urls: {}
+    visible_in_sidebar: true
+    page_count: 2
+
+  - name: "PAN Verification"
+    path: "data/pan"
+    category: "data"
+    status: "active"
+    default_version: null
+    versions: []
+    openapi_specs:
+      - file: "api-references/data/pan.json"
+        original_format: "openapi-3.0.0"
+        conversion_required: false
+    owner: "data-team"
+    base_urls:
+      production: "https://dg.setu.co"
+      sandbox: "https://dg-sandbox.setu.co"
+    visible_in_sidebar: false  # currently hidden
+    page_count: 2
+
+  - name: "Aadhaar eSign"
+    path: "data/esign"
+    category: "data"
+    status: "active"
+    default_version: null
+    versions: []
+    openapi_specs:
+      - file: "api-references/data/esign.json"
+        original_format: "openapi-3.0.0"
+        conversion_required: false
+    owner: "data-team"
+    base_urls:
+      production: "https://dg.setu.co"
+      sandbox: "https://dg-sandbox.setu.co"
+    visible_in_sidebar: true
+    page_count: 8
+
+  - name: "DigiLocker"
+    path: "data/digilocker"
+    category: "data"
+    status: "active"
+    default_version: null
+    versions: []
+    openapi_specs:
+      - file: "api-references/data/digilocker.json"
+        original_format: "openapi-3.0.0"
+        conversion_required: false
+    owner: "data-team"
+    base_urls:
+      production: "https://dg.setu.co"
+      sandbox: "https://dg-sandbox.setu.co"
+    visible_in_sidebar: false  # currently hidden
+    page_count: 4
+
+  - name: "AA Gateway"
+    path: "data/account-aggregator"
+    category: "data"
+    status: "active"
+    default_version: "v2"
+    versions:
+      - version: "v2"
+        status: "active"
+        path: "data/account-aggregator"
+        openapi_specs:
+          - file: "api-references/data/account-aggregator.json"
+            original_format: "openapi-3.0.2"
+            conversion_required: false
+      - version: "v1"
+        status: "deprecated"
+        path: "data/account-aggregator/v1"
+        openapi_specs:
+          - file: "api-references/data/account-aggregator-v1.json"
+            original_format: "swagger-2.x-implicit"
+            conversion_required: true
+            converted: false
+    owner: "data-team"
+    base_urls:
+      production: "https://fiu.setu.co"
+      sandbox: "https://fiu-sandbox.setu.co"
+    visible_in_sidebar: true
+    page_count: 30  # approximate (both versions)
+
+  - name: "Bank Account Verification"
+    path: "data/bav"
+    category: "data"
+    status: "active"
+    default_version: null
+    versions: []
+    openapi_specs:
+      - file: "api-references/data/bav/penny-drop.json"
+        original_format: "openapi-3.0.0"
+        conversion_required: false
+        scope: "penny-drop"
+      - file: "api-references/data/bav/reverse-penny-drop.json"
+        original_format: "openapi-3.0.0"
+        conversion_required: false
+        scope: "reverse-penny-drop"
+    owner: "data-team"
+    base_urls:
+      production: "https://dg.setu.co"
+      sandbox: "https://dg-sandbox.setu.co"
+    visible_in_sidebar: false  # currently hidden
+    page_count: 8
+
+  - name: "Insights"
+    path: "data/insights"
+    category: "data"
+    status: "active"
+    default_version: "v3"
+    versions:
+      - version: "v3"
+        status: "active"
+        path: "data/insights"
+        openapi_specs:
+          - file: "api-references/data/insights.json"
+            original_format: "openapi-3.1.0"
+            conversion_required: false
+      - version: "v2"
+        status: "active"
+        path: "data/insights/v2"
+        openapi_specs:
+          - file: "api-references/data/insights-v2.json"
+            original_format: "openapi-3.1.0"
+            conversion_required: false
+      - version: "v1"
+        status: "deprecated"
+        path: "data/insights/v1"
+        openapi_specs:
+          - file: "api-references/data/insights-v1.json"
+            original_format: "openapi-3.1.0"
+            conversion_required: false
+    owner: "data-team"
+    base_urls:
+      production: "https://dg.setu.co"
+      sandbox: "https://dg-sandbox.setu.co"
+    visible_in_sidebar: true
+    page_count: 18  # approximate (all versions)
+
+  - name: "ULI"
+    path: "data/uli"
+    category: "data"
+    status: "active"
+    default_version: null
+    versions: []
+    openapi_specs:
+      - file: "api-references/data/uli.json"
+        original_format: "openapi-3.0.1"
+        conversion_required: false
+    owner: "data-team"
+    base_urls:
+      production: "https://dg.setu.co"
+      sandbox: "https://dg-sandbox.setu.co"
+    visible_in_sidebar: false  # currently hidden
+    page_count: 2
+
+  - name: "GST Verification"
+    path: "data/gst"
+    category: "data"
+    status: "active"
+    default_version: null
+    versions: []
+    openapi_specs:
+      - file: "api-references/data/gst.json"
+        original_format: "openapi-3.0.0"
+        conversion_required: false
+    owner: "data-team"
+    base_urls:
+      production: "https://dg.setu.co"
+      sandbox: "https://dg-sandbox.setu.co"
+    visible_in_sidebar: false  # currently hidden
+    page_count: 2
+
+  - name: "Match APIs"
+    path: "data/match-apis"
+    category: "data"
+    status: "active"
+    default_version: null
+    versions: []
+    openapi_specs:
+      - file: "api-references/data/match-apis/name-match.json"
+        original_format: "openapi-3.0.0"
+        conversion_required: false
+        scope: "name-match"
+    owner: "data-team"
+    base_urls:
+      production: "https://dg.setu.co"
+      sandbox: "https://dg-sandbox.setu.co"
+    visible_in_sidebar: false  # currently hidden
+    page_count: 4
+
+  - name: "eKYC"
+    path: "data/ekyc"
+    category: "data"
+    status: "active"
+    default_version: null
+    versions: []
+    openapi_specs:
+      - file: "api-references/data/ekyc.json"
+        original_format: "openapi-3.0.0"
+        conversion_required: false
+      - file: "api-references/data/aadhar-lite.json"
+        original_format: "openapi-3.0.0"
+        conversion_required: false
+        scope: "aadhaar-lite"
+    owner: "data-team"
+    base_urls:
+      production: "https://dg.setu.co"
+      sandbox: "https://dg-sandbox.setu.co"
+    visible_in_sidebar: false  # currently hidden
+    page_count: 2
+
+  # ============================================================
+  # DEV TOOLS
+  # ============================================================
+
+  - name: "The Bridge"
+    path: "dev-tools/bridge"
+    category: "dev-tools"
+    status: "active"
+    default_version: "v2"
+    versions:
+      - version: "v2"
+        status: "active"
+        path: "dev-tools/bridge"
+        openapi_specs: []  # Bridge is a UI tool, no API spec
+      - version: "v1"
+        status: "deprecated"
+        path: "dev-tools/bridge/v1"
+        openapi_specs: []
+    owner: "platform-team"
+    base_urls: {}  # UI tool, not an API
+    visible_in_sidebar: true
+    page_count: 12  # approximate (both versions)
+
+# ============================================================
+# SUMMARY
+# ============================================================
+#
+# Total products:     18
+# Total with specs:   16 (KYC and Bridge have no API specs)
+# Total specs:        25
+# Specs needing conversion: 5 (Swagger 2.x → OAS 3.x)
+# Versioned products: 4 (BillPay, AA Gateway, Insights, Bridge)
+# Hidden products:    7 (PAN, DigiLocker, BAV, ULI, GST, Match APIs, eKYC)
+# Total pages:        ~299

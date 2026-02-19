@@ -1,0 +1,209 @@
+---
+sidebar_title: Quickstart
+page_title: PAN verification quickstart
+order: 0
+visible_in_sidebar: true
+---
+
+## PAN API Quickstart
+
+### What is Setu PAN API?
+
+Setu PAN API allows you to use just one API to verify your customer’s PAN details. We directly connect with NSDL, to maintain the best uptimes.
+
+### What can I do with this product?
+
+Use our lightweight PAN API to verify your customer, with their consent—to check identity during onboarding, enable other financial products or to enable income tax filing/verification.
+
+Here’s a quick overview of the PAN API. Additionally, here are the URLs you would need for this API—
+
+- Sandbox—`https://dg-sandbox.setu.co`
+- Production—`https://dg.setu.co`
+- Headers—Contact Setu for providing the credentials required to successfully call Setu APIs. This contains:
+  - `x-client-id`
+  - `x-client-secret`
+  - `x-product-instance-id`
+
+<hr />
+
+### Verify PAN
+
+Call this API to verify a PAN provided by your customer. A quick explanation of the request params—
+
+- `pan` is the PAN value. It may belong to different categories like _Person, Company, Trust, Goverment, Firm,_ etc.
+- `consent` indicates if you have collected consent from your customer. To get a successful verification, it must contain `Y` or `y`.
+- `reason` is the explanation of why you are requesting for PAN from your customer. It should be explained in 20 characters or more.
+
+<Tip>
+  While the implementation of <code>consent</code> and <code>reason</code> 
+  cannot be enforced by Setu, we recommend collecting explicit consent from your
+  customers and also explaining to your customers the reason why you are
+  verifying their PAN.
+</Tip>
+
+<br />
+
+While testing on Sandbox, you may use the following sample values—
+
+- Use ABCDE1234A for a valid PAN
+- Use ABCDE1234B for an invalid PAN, i.e, a PAN number has been found but is invalid. A PAN is considered invalid by NSDL for different reasons. For e.g, if it is a blacklisted one, or maybe because it is not linked to an Aadhaar card.
+- If you use any other values for `pan`, you will get a 404 PAN not found error.
+
+
+<Tabs>
+  <Tab title="200 — Valid PAN">
+
+          <p>
+            `SUCCESS` Your request has a valid 
+            <code>pan</code> and Setu has processed your request successfully.
+          </p>
+          <hr />
+          <h5>Request</h5>
+```json
+POST  /api/verify/pan 
+ 
+{ 
+  "pan": "ABCDE1234A",  
+  "consent": "Y" , 
+  "reason": "Reason for verifying PAN set by the developer"  
+}   
+```
+          <hr />
+          <h5>Response</h5>
+```json
+{ 
+  "data": { 
+    "aadhaar_seeding_status": "LINKED", // optional
+    "category": "Individual", 
+    "full_name": "John Doe",
+    "first_name": "John Hartwell",
+    "middle_name": "Walter",
+    "last_name": "Doe"
+  }, 
+  "message": "PAN is valid", 
+  "verification": "success",
+  "traceId": "1-6346a91a-620cf6cc4f68d2e30316881e" 
+}    
+```
+
+  </Tab>
+  <Tab title="200 — Invalid PAN">
+
+          <p>
+            `SUCCESS` Setu has processed your
+            request successfully, but the request has an invalid 
+            <code>pan</code>
+          </p>
+          <hr />
+          <h5>Request</h5>
+```json
+POST  /api/verify/pan 
+ 
+{ 
+  "pan": "ABCDE1234AZZ",  
+  "consent": "Y" , 
+  "reason": "Reason for verifying PAN set by the developer"  
+}   
+```
+          <hr />
+          <h5>Response</h5>
+```json
+{ 
+  "verification": "failed", 
+  "message": "PAN is invalid" 
+}    
+```
+
+  </Tab>
+  <Tab title="400 — No consent">
+
+          <p>
+            `BAD REQUEST` Your request does not have 
+            <code>consent</code> recorded as yes, from your customer’s end. This
+            is indicated by <code>y</code> or <code>Y</code> against the 
+            <code>consent</code> param.
+          </p>
+          <hr />
+          <h5>Request</h5>
+```json
+POST  /api/verify/pan 
+ 
+{ 
+  "pan": "ABCDE1234A",  
+  "consent": "N" , 
+  "reason": "Reason for verifying PAN set by the developer"  
+}   
+```
+          <hr />
+          <h5>Response</h5>
+```json
+{   
+    "error": { 
+    "code": "consent_not_given", 
+    "detail": "Consent is required and should be Y/y.", 
+    "traceId": "" // unique identifier for this error  
+  } 
+}    
+```
+
+  </Tab>
+  <Tab title="400 — Short reason">
+
+          <p>
+            `BAD REQUEST` The <code>reason</code> 
+            specified for verifying PAN details is not sufficiently long—it
+            should be greater than 20 characters.
+          </p>
+          <hr />
+          <h5>Request</h5>
+```json
+POST  /api/verify/pan 
+ 
+{ 
+ "pan": "ABDPB123H",  
+  "consent": "Y" , 
+  "reason": "reason < 20 chars"  
+}    
+```
+          <hr />
+          <h5>Response</h5>
+```json
+{ 
+  "error": { 
+    "code": "insufficient_reason_length", 
+    "detail": "Reason should be at least 20 characters in length.", 
+    "traceId": "" // unique identifier for this error  
+  } 
+}    
+```
+
+  </Tab>
+  <Tab title="404 — Not found">
+
+          <p>
+            `FAILURE` Setu has processed your
+            request successfully but the PAN does not exist.
+          </p>
+          <hr />
+          <h5>Request</h5>
+```json
+POST  /api/verify/pan 
+ 
+{ 
+ "pan": "ABDPB123H",  
+  "consent": "Y" , 
+  "reason": "Reason for verifying PAN set by the developer"  
+}    
+```
+          <hr />
+          <h5>Response</h5>
+```json
+{ 
+    "message": "PAN not found.", 
+    "verification": "failed" 
+}    
+```
+
+<br />
+  </Tab>
+</Tabs>

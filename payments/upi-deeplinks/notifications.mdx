@@ -1,0 +1,576 @@
+---
+sidebar_title: Notifications
+page_title: UPI Deeplinks Notifications
+order: 6
+visible_in_sidebar: true
+---
+
+## Notifications
+
+#### Outgoing event alerts sent by Setu to partners.
+
+Currently, there are two types of events — `BILL_FULFILMENT_STATUS` and `BILL_SETTLEMENT_STATUS`, which triggers a notification for the following events.
+
+<hr class="primary" />
+
+### Bill fulfilment status
+
+After Setu receives a callback from the bank for a particular payment, we send a `PAYMENT_SUCCESSFUL` or `PAYMENT_FAILED` or `PAYMENT_ATTEMPT_FAILED` notification to the merchant.
+
+<br />
+
+#### Payment successful notification
+
+```json
+{
+  "partnerDetails": {
+    "appID": "861023031961584801",
+    "productInstanceID": "861023031961584801"
+  },
+  "events": [
+    {
+      "data": {
+        "Reason": "",
+        "amountPaid": {
+          "currencyCode": "INR",
+          "value": 100
+        },
+        "billerBillID": "918147077472",
+        "payerVpa": "saainithil97@icici",
+        "platformBillID": "896444053527201086",
+        "receiptId": "AXI7014352b4b3e4e2c9e9e62af311bf34",
+	"cardBIN": "XXXXXX" // this parameter will be only sent to RuPay Credit Card enabled merchants for UPI DeepLinks
+	"paymentMode": "Rupay Credit" // this parameter will be only sent to RuPay Credit Card enabled merchants for UPI DeepLinks
+        "sourceAccount": {            // this is the account from which the payment was made and will only be sent for TPV-enabled merchants
+          "ifsc": "SETU0000012",      
+          "name": "Noresh",           
+          "number": "9009120939129"
+        },
+        "status": "PAYMENT_SUCCESSFUL",
+        "transactionId": "440542260498", //this is called as RRN in the UPI ecosystem, the customer will see this ID on UPI apps after every payment
+        "transactionNote": "Payment for 918147077472",
+        "additionalInfo" : {   // same as values defined when creating the link
+          "UUID": "b6b6f173-8649-4b2e-9c22-f78e9195a23e",
+          "tags": "electricity"
+        },
+      },
+      "timeStamp": 1652772351636,
+      "type": "BILL_FULFILMENT_STATUS",
+      "id": "edead767-1584-4177-bd45-7ac9cd201c28"
+    }
+  ]
+}
+```
+
+<br />
+
+#### Payment failed notification
+
+A payment can fail for multiple reasons as explained below:
+
+| Reason                     | When does this happen?                                                                                                                                                                                                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Amount validation failed` | If the payment amount does not satisfy the `amountExactness` condition specified during payment link creation.                                                                                                                                                                                    |
+| `Payment link has expired` | If the payment was made after the `expiryDate` set during payment link creation.                                                                                                                                                                                                                  |
+| `Missed credit alert`      | In rare scenarios, the bank system does not send us a credit alert in real time. But when we process all transactions in the following settlement cycle, and if `delayed processing` configuration is disabled for the merchant, the bill is marked as `PAYMENT_FAILED` and notification is sent. |
+| `Payment address inactive` | When a customer makes multiple payments using the same payment link, only the first one is honoured. For all others, a failure notification is sent.                                                                                                                                              |
+| `TPV check failed`         | If TPV check by Setu is enabled and account validation fails. Read more about TPV <a href="/payments/upi-deeplinks/refunds#third-party-verification--tpv--refunds" target="_blank">here</a>.                                                                                                      |
+
+<br />
+
+```json
+{
+  "partnerDetails": {
+    "appID": "861023031961584801",
+    "productInstanceID": "861023031961584801"
+  },
+  "events": [
+    {
+      "data": {
+        "Reason": "Amount validation failed",
+        "amountPaid": {
+          "currencyCode": "INR",
+          "value": 200
+        },
+        "billerBillID": "918147077472",
+        "payerVpa": "saainithil97@icici",
+        "platformBillID": "896445757228320073",
+        "receiptId": "AXI7014352b4b3e4e2c9e9e62af311bf34",
+        "status": "PAYMENT_FAILED",
+	"transactionId": "440542260498", //this is called as RRN in the UPI ecosystem, the customer will see this ID on UPI apps after every payment
+        "transactionNote": "Payment for 918147077472",
+	"cardBIN": "XXXXXX" // this parameter will be only sent to RuPay Credit Card enabled merchants for UPI DeepLinks
+	"paymentMode": "Rupay Credit" // this parameter will be only sent to RuPay Credit Card enabled merchants for UPI DeepLinks
+        "additionalInfo" : {   // same as values defined when creating the link
+          "UUID": "b6b6f173-8649-4b2e-9c22-f78e9195a23e",
+          "tags": "electricity"
+        },
+      },
+      "timeStamp": 1652772555905,
+      "type": "BILL_FULFILMENT_STATUS",
+      "id": "e41d9f2a-eb66-4be0-8dec-f04806656274"
+    }
+  ]
+}
+         
+```
+
+<br />
+
+#### Payment attempt failed notification
+
+Merchants receive notifications if a payment attempt fails due to incorrect UPI MPIN, insufficient balance, network errors, or other reasons. These failures are indicated by `npciStatusCode` and `npciStatusReason`. Full list of status codes, reasons and descriptions are provided below.
+
+<Accordion title="List of all payment attempt failed notification statuses">
+<table>
+  <tr>
+    <td>
+      <b>NPCI status code</b>
+    </td>
+    <td>
+      <b>NPCI status reason</b>
+    </td>
+    <td>
+      <b>Setu Description</b>
+    </td>
+    <td>
+      <b>Next Steps for merchants</b>
+    </td>
+  </tr>
+  <tr>
+    <td>U30</td>
+    <td>DEBIT HAS BEEN FAILED</td>
+    <td>The customer&#39;s debit attempt failed.</td>
+    <td>
+      Inform the customer and ask them to try again or use a different
+      payment method.
+    </td>
+  </tr>
+  <tr>
+    <td>U09</td>
+    <td>REQAUTH TIME OUT FOR PAY</td>
+    <td>Payment authorization took too long.</td>
+    <td>
+      Ask the customer to try again. If it continues, reach out to Setu
+      support.
+    </td>
+  </tr>
+  <tr>
+    <td>U90</td>
+    <td>REMITTER BANK DEEMED HIGH RESPONSE TIME CHECK DECLINE</td>
+    <td>The customer&#39;s bank is taking too long to respond.</td>
+    <td>
+      Ask the customer to contact their bank or try a different payment
+      method.
+    </td>
+  </tr>
+  <tr>
+    <td>U67</td>
+    <td>DEBIT TIMEOUT</td>
+    <td>The debit process took too long.</td>
+    <td>
+      Ask the customer to try again or use a different payment method.
+    </td>
+  </tr>
+  <tr>
+    <td>U88</td>
+    <td>CONNECTION TIMEOUT IN REQPAY CREDIT</td>
+    <td>Connection timed out during the credit request process.</td>
+    <td>
+      Try processing the transaction again. If the issue persists, contact
+      Setu support.
+    </td>
+  </tr>
+  <tr>
+    <td>U16</td>
+    <td>RISK THRESHOLD EXCEEDED</td>
+    <td>The transaction exceeds the risk threshold.</td>
+    <td>
+      Review the transaction for potential issues or ask the customer to use
+      a different payment method.
+    </td>
+  </tr>
+  <tr>
+    <td>U28</td>
+    <td>REMITTER BANK NOT AVAILABLE</td>
+    <td>The customer&#39;s bank is unavailable.</td>
+    <td>
+      Inform the customer and suggest trying again later or using a
+      different bank or payment method.
+    </td>
+  </tr>
+  <tr>
+    <td>XQ</td>
+    <td>Transaction not permitted to cardholder (beneficiary)</td>
+    <td>This transaction isn&#39;t permitted for the beneficiary.</td>
+    <td>
+      Inform the customer and suggest using a different payment method.
+    </td>
+  </tr>
+  <tr>
+    <td>U85</td>
+    <td>CONNECTION TIMEOUT IN REQPAY DEBIT</td>
+    <td>Connection timed out during the debit request process.</td>
+    <td>
+      Try processing the transaction again. If the issue persists, contact
+      Setu support.
+    </td>
+  </tr>
+  <tr>
+    <td>HS3</td>
+    <td>HSM communication error</td>
+    <td>A communication error occurred with the security module.</td>
+    <td>
+      Retry the transaction or contact Setu support if the problem persists.
+    </td>
+  </tr>
+  <tr>
+    <td>U66</td>
+    <td>DEVICE FINGERPRINT MISMATCH</td>
+    <td>Device fingerprint mismatch detected.</td>
+    <td>
+      Inform the customer, ask them to verify their device, and retry the
+      transaction.
+    </td>
+  </tr>
+  <tr>
+    <td>U91</td>
+    <td>BENEFICIARY BANK DEEMED HIGH RESPONSE TIME CHECK DECLINE</td>
+    <td>Beneficiary bank response time is too high.</td>
+    <td>
+      Inform the customer and suggest they contact their bank or use a
+      different payment method.
+    </td>
+  </tr>
+  <tr>
+    <td>U03</td>
+    <td>NET DEBIT CAP IS EXCEEDED</td>
+    <td>The total debit amount exceeded the set limit.</td>
+    <td>
+      Ask the customer to try a different payment method or contact their
+      bank.
+    </td>
+  </tr>
+  <tr>
+    <td>U54</td>
+    <td>
+      TRANSACTION ID OR AMOUNT IN CREDENTIAL BLOCK DOES NOT MATCH WITH THAT
+      IN REQPAY
+    </td>
+    <td>Transaction details mismatch.</td>
+    <td>
+      Verify the transaction details and retry, or contact Setu support if
+      needed.
+    </td>
+  </tr>
+  <tr>
+    <td>U86</td>
+    <td>REMITTER BANK THROTTLING DECLINE</td>
+    <td>The customer&#39;s bank declined due to throttling.</td>
+    <td>
+      Inform the customer and ask them to contact their bank or use a
+      different payment method.
+    </td>
+  </tr>
+  <tr>
+    <td>XK</td>
+    <td>REQUESTED FUNCTION NOT SUPPORTED (BENEFICIARY)</td>
+    <td>The requested function is not supported for the beneficiary.</td>
+    <td>Ask the customer to try a different payment method.</td>
+  </tr>
+  <tr>
+    <td>U14</td>
+    <td>ENCRYPTION ERROR</td>
+    <td>An encryption error occurred in the transaction.</td>
+    <td>
+      Retry the transaction or contact Setu support if the problem persists.
+    </td>
+  </tr>
+  <tr>
+    <td>XC</td>
+    <td>
+      INVALID TRANSACTION OR IF MEMBER IS NOT ABLE TO FIND ANY APPROPRIATE
+      RESPONSE CODE (BENEFICIARY)
+    </td>
+    <td>Invalid transaction or response code issue.</td>
+    <td>Contact Setu support for assistance.</td>
+  </tr>
+  <tr>
+    <td>U47</td>
+    <td>REQUEST DEBIT IS NOT FOUND</td>
+    <td>The debit request was not found.</td>
+    <td>Retry the transaction or contact Setu support if needed.</td>
+  </tr>
+  <tr>
+    <td>BT</td>
+    <td>ACQUIRER/BENEFICIARY UNAVAILABLE(TIMEOUT)</td>
+    <td>Receiver/beneficiary is not available, causing a timeout.</td>
+    <td>
+      Inform the customer and suggest trying again later or using a
+      different payment method.
+    </td>
+  </tr>
+  <tr>
+    <td>94</td>
+    <td>Unknown Error</td>
+    <td>An unknown error occurred.</td>
+    <td>
+      Retry the transaction or contact Setu support if the problem persists.
+    </td>
+  </tr>
+  <tr>
+    <td>U53</td>
+    <td>PSP REQUEST PAY DEBIT ACKNOWLEDGEMENT NOT RECEIVED</td>
+    <td>The debit acknowledgement was not received.</td>
+    <td>Retry the transaction or contact Setu support if needed.</td>
+  </tr>
+  <tr>
+    <td>HS2</td>
+    <td>HSM Time out</td>
+    <td>A timeout occurred with the security module.</td>
+    <td>
+      Retry the transaction or contact Setu support if the problem persists.
+    </td>
+  </tr>
+  <tr>
+    <td>S99</td>
+    <td>Graceful decline</td>
+    <td>The transaction was stopped without a specific reason.</td>
+    <td>
+      Ask the customer to try a different payment method or contact Setu
+      support if needed.
+    </td>
+  </tr>
+  <tr>
+    <td>Z9</td>
+    <td>INSUFFICIENT FUNDS IN CUSTOMER (REMITTER) ACCOUNT</td>
+    <td>The customer's account has insufficient funds to complete the transaction.</td>
+    <td>
+    Inform the customer about the insufficient funds. 
+    Advise them to ensure sufficient balance in their account and retry the transaction.
+    </td>
+  </tr>
+  <tr>
+    <td>ZM</td>
+    <td>INCORRECT / INVALID MPIN</td>
+    <td>The UPI MPIN entered by the customer is incorrect or invalid.</td>
+    <td>
+    Inform the customer that their MPIN is incorrect or invalid. Suggest they verify their MPIN and retry the transaction. 
+    If the issue persists, they may need to reset their MPIN or contact their bank for assistance.
+    </td>
+  </tr>
+  <tr>
+    <td>Y1</td>
+    <td>BENEFICIARY CBS OFFLINE</td>
+    <td>The Core Banking System (CBS) of the beneficiary's bank is currently offline.</td>
+    <td>
+    Inform the customer that the beneficiary's bank system is offline.
+    Recommend that they try the transaction again later.
+    </td>
+  </tr>
+  <tr>
+    <td>S96</td>
+    <td>Remitter Dispatch Failed</td>
+    <td>The dispatch of the transaction request from the remitter's end failed.</td>
+    <td>
+    Inform the customer about the failure and ask them to retry the transaction. If the issue persists, contact Setu support.
+    </td>
+  </tr>
+  <tr>
+    <td>Z7</td>
+    <td>TRANSACTION FREQUENCY LIMIT EXCEEDED AS SET BY REMITTING MEMBER</td>
+    <td>The transaction frequency limit set by the remitting bank has been exceeded.</td>
+    <td>
+    Advise the customer to review their transaction limits with their bank and try again later. 
+    They may need to contact their bank to adjust the limits.
+    </td>
+  </tr>
+  <tr>
+    <td>ST1</td>
+    <td>MERCHANT ERROR (PAYEE PSP)</td>
+    <td>Product_instance: already closed: Duplicate payment attempt detected for a transaction that is already fulfilled.</td>
+    <td>
+    Inform the customer that the payment was already completed for the given transaction.
+    </td>
+  </tr>
+  <tr>
+    <td>ST2</td>
+    <td>MERCHANT ERROR (PAYEE PSP)</td>
+    <td>Amount does not match: The customer modified the payment amount, which differs from the expected amount while creating the payment link.</td>
+    <td>
+    Request the customer to not edit the payment amount in the UPI App.
+    </td>
+  </tr>
+  <tr>
+    <td>ST3</td>
+    <td>MERCHANT ERROR (PAYEE PSP)</td>
+    <td>Product_Instance not found: Either the customer is trying to pay directly to the VPA instead of clicking on the intent link,
+    or the customers UPI App failed to send the correct Order ID provided in the intent link.</td>
+    <td>
+   Inform the customer to pay only via the Intent Link or change the UPI app used to make the payment.
+    </td>
+  </tr>
+  <tr>
+    <td>ST4</td>
+    <td>MERCHANT ERROR (PAYEE PSP)</td>
+    <td>Intent Link expired: The customer is trying to make a payment after the expiry defined by the merchant.</td>
+    <td>
+    Inform the customer that the payment link has expired.
+    </td>
+  </tr>
+  <tr>
+    <td>U01</td>
+    <td>THE REQUEST IS DUPLICATE</td>
+    <td>Duplicate transaction request.</td>
+    <td>
+      Confirm that the transaction was processed only once and contact Setu
+      support if necessary.
+    </td>
+  </tr>
+</table>
+</Accordion>
+
+<br />
+
+The bill created won’t expire, allowing customers to retry the payment.
+
+```json
+{
+  "partnerDetails": {
+    "appID": "1115232834412348749",
+    "productInstanceID": "1115232834412348749"
+  },
+  "events": [
+    {
+      "data": {
+        "Reason": "",
+        "amountPaid": {
+          "currencyCode": "INR",
+          "value": 5000
+        },
+        "npciStatusCode": "U30",
+        "npciStatusReason": "DEBIT HAS BEEN FAILED",
+        "payeeVpa": "fortest@kaypay",
+        "payerVpa": "saainithil97@icici",
+        "paymentChannel": "UPI",
+        "paymentReferenceNumber": "AXI7014352b4b3e4e2c9e9e62af311bf34",  // this value is identified as "receiptId" in payment successful/failed notification
+        "platformBillID": "1217499640581064416",
+        "setuDescription": "The customer's debit attempt failed.",
+        "status": "PAYMENT_ATTEMPT_FAILED",
+        "transactionDate": "2023-08-03 12:16:12",
+        "transactionId": "440542260498", //this is called as RRN in the UPI ecosystem, the customer will see this ID on UPI apps after every payment
+      },
+      "timeStamp": 1691045172577,
+      "type": "PAYMENT_ATTEMPT_FAILED",
+      "id": "e48bdd28-c34f-4237-bebd-ccb37f174b8a"
+    }
+  ]
+}
+```
+
+<hr class="secondary" />
+
+### Bill settlement status
+
+<br />
+
+#### Bill settled notification
+
+A `SETTLEMENT_SUCCESSFUL` notification is sent to the merchant after successful payments from Setu to the merchant. This depends on the settlement frequency agreed upon between Setu and the merchant.
+
+```json
+{
+     "partnerDetails": {
+        "appID": "string",  // your unique app ID in Setu system, this is constant
+        "productInstanceID": "string"  // your unique product instance ID in Setu system, this is constant
+    },
+    "events": [
+        {
+            "data": {
+                "amountSettled": {  
+                    // amount settled by Setu, in paisa
+                    "currencyCode": "INR",
+                    "value": 1084
+                },
+                "platformBillIds": [  
+                    // list of platform bill IDs that are processed in this settlement
+                    405884202257482938,
+                    ...
+                ],
+                "status": "SETTLEMENT_SUCCESSFUL",
+                "transactionId": "string"  // bank utr number
+            },
+            "id": "f3b41c8f-72fc-485d-b39a-cf497787a039",  // unique callback ID for every request, used for logging, debugging and tracking
+            "timeStamp": 1594293083984,  // epoch timestamp
+            "type": "BILL_SETTLEMENT_STATUS"
+        }
+    ]
+}
+```
+
+<hr class="secondary" />
+
+### Refund status
+
+<br />
+
+#### Refund initiated notification
+
+Refunds are initiated in batch, along with settlements. A batch notification is sent for all processed refunds, once our partner bank initiates refund of the amount, which can be determined by `"type" : "REFUND_STATUS"`.
+
+The refunds array in the notification provides the details of all transactions for which refund is initiated.
+
+```json
+{
+	"partnerDetails": {
+		"appID": "799310436687152247",
+		"productInstanceID": "799310436687152247"
+	},
+	"events": [{
+		"data": {
+			"amountRefunded": {
+				"currencyCode": "INR",
+				"value": 1500
+			},
+			"refunds": {
+				"Initiated": [{
+					"amount": {
+						"currencyCode": "INR",
+						"value": 1500
+					},
+					"batchID": "cfq51rppcne0a46h51k0",
+					"billID": "1099309493419771390",
+					"reason": "Initiated by merchant",
+					"transactionID": "7019851224174158",
+					"type": "MerchantInitiated"
+				}],
+				"Pending": [{
+					"amount": {
+						"currencyCode": "INR",
+						"value": 3000
+					},
+					"batchID": "cfq51rppcne0a46h51k0",
+					"billID": "1099309092570138096",
+					"reason": "Initiated by merchant",
+					"transactionID": "8271601534619864",
+					"type": "MerchantInitiated"
+				}],
+				"Rejected": []
+			}
+		},
+		"timeStamp": 1676955892641,
+		"type": "REFUND_STATUS",
+		"id": "f042a983-d1d5-4ea6-9ef9-aa6826728839"
+	}]
+}
+```
+<br />
+
+#### Refund successful notification
+
+Setu does not have a refund successful notification yet, since this information is not available over APIs.
+
+<hr class="secondary" />
+
+As next steps, you can start your internal reconciliation process or consume our <a href="/payments/upi-deeplinks/reports" target="_blank">Report APIs ↗</a> to get detailed settlement reports.
+

@@ -1,0 +1,123 @@
+---
+sidebar_title: Create refund
+page_title: UPI Setu - Refunds and disputes - Create refund API
+order: 1
+visible_in_sidebar: true
+---
+
+## Create refund
+
+<p>
+  The merchant will have to call the 
+  <b>
+    <i>create refund API</i>
+  </b> 
+  with the correct set of parameters.
+</p>
+
+<table>
+  <tbody>
+    <tr>
+      <th>Staging host</th>
+      <td>
+        <code>https://umap.setu.co/api</code>
+      </td>
+    </tr>
+    <tr>
+      <th>Method</th>
+      <td>
+        <code>POST</code>
+      </td>
+    </tr>
+    <tr>
+      <th>Path</th>
+      <td>
+        <code>/v1/merchants/refunds</code>
+      </td>
+    </tr>
+    <tr>
+      <th>Header</th>
+      <td>
+        <code>merchantId</code>
+        <br />
+        <code>Authorization</code>: Bearer &lt;<b>insert_token_here</b>&gt;.
+        Generate this token using 
+        <a href="/payments/umap/api-integration" target="_blank">
+          OAuth
+        </a>
+        .<br />
+        <br />
+        <code>Content-Type</code>—will be <code>application/json</code>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+### Sample request
+
+```json
+{
+    "amount": 10000,
+    "currency": "INR",
+    "merchantReferenceId": "BILL12345",
+    "paymentId": "01HKSEWQ509Z56CVQNQ2XHGJZ1",
+    "remarks": "Services not rendered",
+    "type": "online"
+}
+```
+
+### Sample response
+
+```json
+{
+  "amount": 10000,
+  "createdAt": "2023-09-04T12:08:20+0530",
+  "currency": "INR",
+  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "merchantReferenceId": "BILL12345",
+  "paymentId": "01HKSEWQ509Z56CVQNQ2XHGJZ1",
+  "remarks": "Services not rendered",
+  "status": "success",
+  "type": "online"
+}
+```
+
+<b>In the above response—</b>
+<ul>
+  <li>
+    <code>id</code> is a unique refund ID that is associated with this refund
+    and can be used to track it later.
+  </li>
+</ul>
+<p>
+  To know more about all the API params, please refer to the API documentation 
+  <a
+    href="/payments/umap/api-reference#/category~refund/operation~refund#create"
+  >
+    here
+  </a>
+  .
+</p>
+<p>
+  UPI Setu coordinates with NPCI to process the refund, ensuring the amount is
+  returned to the customer's account.
+</p>
+<p>
+  Throughout the refund process, UPI Setu provides merchants with timely updates
+  regarding the refund status, ensuring transparency and allowing merchants to
+  keep their customers informed.
+</p>
+<p>UPI Setu sends notifications to the merchants for the following events:</p>
+<ul>
+  <li>
+    <b>refund.pending</b> (if refund is initiated successfully)
+  </li>
+  <li>
+    <b>refund.successful</b> (if refund is successful)
+  </li>
+</ul>
+<p>
+  Read more about refund status notifications 
+  <a href="/payments/umap/notifications/refunds">here</a>
+</p>
+

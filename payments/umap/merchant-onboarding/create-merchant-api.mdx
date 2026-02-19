@@ -1,0 +1,182 @@
+---
+sidebar_title: Setup a merchant
+page_title: UPI Setu - Merchant on-boarding - Setup merchant
+order: 1
+visible_in_sidebar: true
+---
+
+## Setting up a merchant (Aggregator)
+
+<Warning>
+  The merchant on-boarding APIs are only relevant for an aggregator. If you are
+  an individual merchant, you can proceed to the 
+  <a href="/payments/umap/quickstart" target="_self">
+    merchant quickstart
+  </a> 
+  and either of our product pages 
+  <a href="/payments/umap/payments" target="_self">
+    UPI payments
+  </a> 
+  or 
+  <a href="/payments/umap/mandates" target="_self">
+    UPI mandates
+  </a>
+  .
+</Warning>
+
+<br />
+
+You can use the following API, to on-board merchants in UPI Setu, by providing required business details for merchants and your `aggregatorAccountId`. The `aggregatorAccountId` will be shared with you as part of the aggregator on-boarding process.
+
+<br />
+
+<table>
+  <tbody>
+    <tr>
+      <th>Host</th>
+      <td>
+        <code>https://umap.setu.co/api</code>
+      </td>
+    </tr>
+    <tr>
+      <th>Method</th>
+      <td>
+        <code>POST</code>
+      </td>
+    </tr>
+    <tr>
+      <th>Path</th>
+      <td>
+        <code>/v1/aggregators/merchants</code>
+      </td>
+    </tr>
+    <tr>
+      <th>Header</th>
+      <td>
+        <code>Authorization</code>: Bearer &lt;<b>insert_token_here</b>&gt; 
+        <br />
+        <a href="/payments/umap/api-integration" target="_blank">
+          Generate an access token ↗
+        </a> <br />
+        <br />
+        <code>Content-Type</code>—will be <code>application/json</code>
+      </td>
+    </tr>
+    <tr>
+      <th>API reference</th>
+      <td>
+        <a
+          href="/payments/umap/api-reference#/category~merchant/operation~merchant#createMerchantWrapper"
+        >
+          Setup a merchant ↗
+        </a>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="primary" />
+
+
+<Tabs>
+  <Tab title="Request body">
+
+          
+            The request payload shown below is the bare minimum that needs to be
+            passed inorder to create a merchant on our platform
+          
+```json
+{
+    "aggregatorAccountId": "328a928f-e277-4798-8e28-4b19a61a8a23",
+    "businessName": "Setu",
+    "franchiseName": "Setu",
+    "legalName": "BrokenTusk Technologies Pvt Ltd",
+    "businessType": "PUBLIC",
+    "genre": "ONLINE",
+    "mcc": "5432"
+}
+```
+          <br />
+          <Warning>
+            The <code>standardAccountId</code> parameter is optional and it is
+            used to group merchants under a single organisation, when 
+            <code>standardAccountId</code> is not passed, the merchant is
+            created under a new organisation.
+          </Warning>
+          <br />
+          
+            These are some optional parameters that you can pass along in the
+            request payload, which will overrides the default behavior
+          
+```json
+{
+    "standardAccountId": "328a928f-e277-4798-8e28-4b19a61a8a22"
+    
+    "merchantType": "small", // default is large
+    "onboardingType": "bank", // default is aggregator
+    "acceptDeemedTxns": true, // default is false
+    "paymentModes": [
+        "savings"
+    ], // defaults to aggregator.paymentModes
+    "products": [
+      "autopay"
+    ], // defaults to aggregator.products
+    "vpaHandles": [
+        "pineaxis"
+    ] // defaults to aggregator.vpaHandles
+}
+```
+
+  </Tab>
+  <Tab title="Response body">
+
+```json
+{
+  "acceptDeemedTxns": true,
+  "businessName": "Setu",
+  "businessType": "PROPRIETARY",
+  "callbackURLsEnabled": true,
+  "createdAt": "2023-09-04T12:08:20+0530",
+  "franchiseName": "Setu",
+  "genre": "ONLINE",
+  "id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "legalName": "BrokenTusk Technologies Pvt Ltd",
+  "mcc": "5432",
+  "merchantType": "small",
+  "onboardingType": "bank",
+  "paId": "1237799847336085408",
+  "paymentModes": [
+    "savings"
+  ],
+  "products": [
+    "autopay"
+  ],
+   "vpaHandles": [
+    "pineaxis"
+  ],
+  "standardAccountId": "328a928f-e277-4798-8e28-4b19a61a8a22",
+  "aggregatorAccountId": "328a928f-e277-4798-8e28-4b19a61a8a23"
+}
+```
+
+  </Tab>
+  <Tab title="cURL request">
+
+```bash
+curl --location 'https://umap.setu.co/api/v1/aggregators/merchants' \
+--header 'Authorization: Bearer <access_token>' \
+--header 'Content-Type: application/json' \
+--data '{
+    "aggregatorAccountId": "328a928f-e277-4798-8e28-4b19a61a8a23",
+    "businessName": "Setu",
+    "franchiseName": "Setu",
+    "legalName": "BrokenTusk Technologies Pvt Ltd",
+    "businessType": "PUBLIC",
+    "genre": "ONLINE",
+    "mcc": "5432"
+}'
+```
+
+
+  </Tab>
+</Tabs>

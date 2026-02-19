@@ -1,0 +1,265 @@
+---
+sidebar_title: Revoke
+page_title: UPI Setu - Notifications and alerts - Revoking mandate
+order: 3
+visible_in_sidebar: true
+---
+
+## Notifications and alerts for revoking mandate
+
+
+  PREREQUISITES&nbsp;
+
+<a href="/payments/umap/mandates/generic/revoke" target="_self">
+  🌟 UPI mandate revoke ↗
+</a>
+
+<hr class="primary" />
+
+These are the available webhooks for merchants, when revoking of mandate is done by either the customer or in rarer cases, the merchant. Here is a quick view of how the status moves from `mandate.live` to `mandate.revoked`—
+
+<img
+  src="https://storage.googleapis.com/strapi-assets/latest/mandate_unpause/mandate_unpause.svg"
+/>
+
+
+<Tabs>
+  <Tab title="Mandate revoke initiated">
+
+          
+            This notification will be sent only in case the revoke is initiated
+            by the end user. The following param values indicate this state—
+            <ul>
+              <li>
+                <code>operation</code> will be <code>revoke</code>
+              </li>
+              <li>
+                <code>eventType</code> will be 
+                <code>mandate_operation.revoke.initiated</code>
+              </li>
+              <li>
+                <code>status</code> will be <code>initiated</code>
+              </li>
+            </ul>
+          
+```json
+{
+  "eventId": "1c94fdeb-2167-443d-99f4-f5fe21d079ae",                                              // Unique event identifier, generated using UUID
+  "eventType": "mandate_operation.revoke.initiated",
+  "eventTs": "2025-06-29T19:12:35+05:30",                                                         // Event timestamp
+  "resource": "mandate_operation",                     
+  "id": "01JYXYSV8B19XAWSFRPARXY35E",                                                             // Mandate operation ID
+  "operation": "revoke",                              
+  "status": "initiated",                             
+  // Empty reason object for initiated status
+  "reason": {},
+  // Merchant and Reference Information
+  "merchantId": "01JYXYSV8B19XAWSFRPARXY35E",                                                     // Merchant ID
+  "merchantReferenceId": "mandate_123456789",                                                     // mandate referenceId
+  "txnId": "HDF10e4ab8a07f447eea54581383d92b507",                                                 // NPCI Txn.id
+  "txnTs": "2025-06-29T19:12:35+05:30",                                                           // NPCI Txn.ts
+  "rrn": "123456789012",                                                                          // NPCI Txn.custRef
+  "umn": "c27f5fc30d344e9594fce0afa34f8859@mypsp",                                                // Unique Mandate Number from NPCI
+  "mandateId": "01JYXYSV8B19XAWSFRPARXY35E",                                                      // ID of the mandate being operated on
+  // Amount Information
+  "amount": 1000,                                                                                 // Mandate amount in paise
+  "amountLimit": 1000,                                                                            // Mandate amount in paise
+  "endDate": "20032025",                                                                          // Mandate end date in DDMMYYYY format
+  // TPV Specific Information (empty object for non-TPV mandates)
+  "customerAccount": {                                                                            // Payer account details, empty object for non-TPV mandates
+    "encryptedAccountNumber": "fhDBZ4fC2RtNyiW5rB-jDnzzs_YpYwPGerwAwDTd",                         // Encrypted account number
+    "hashedAccountNumber": "d49f354241572a261cfd3a7f210f1919c79fa9993b29e34c5511c3ecefc9f3ea",    // Hashed account number
+    "maskedAccountNumber": "**** **** **** 1234",                                                 // Masked account number
+    "hashedAccountName": "cceaad99aec841a21be45f02368d0d332493a5a62fdda20c3d85bfb617ef176b",      // Hashed account name
+    "maskedAccountName": "M*N* T*O*M*A*S",                                                        // Masked account name
+    "encryptedAccountName": "n6MUSW1KXaSWh1E38zxhh1amv9E6rPmZ2Tw=",                               // Encrypted account name
+    "ifsc": "HDFC0000053",                                                                        // IFSC code
+    "accountType": "SAVINGS"                                                                      // Account type
+  }
+}
+```
+
+  </Tab>
+  <Tab title="Mandate revoke successful">
+
+          
+            The following param values indicate this state—
+            <ul>
+              <li>
+                <code>operation</code> will be <code>revoke</code>
+              </li>
+              <li>
+                <code>eventType</code> will be 
+                <code>mandate_operation.revoke.success</code>
+              </li>
+              <li>
+                <code>status</code> will be <code>success</code>
+              </li>
+            </ul>
+          
+```json
+{
+  "eventId": "1c94fdeb-2167-443d-99f4-f5fe21d079ae",                                              // Unique event identifier, generated using UUID
+  "eventType": "mandate_operation.revoke.success",
+  "eventTs": "2025-06-29T19:12:35+05:30",                                                         // Event timestamp
+  "resource": "mandate_operation",                     
+  "id": "01JYXYSV8B19XAWSFRPARXY35E",                                                             // Mandate operation ID
+  "operation": "revoke",                              
+  "status": "success",                               
+  "reason": {
+    "code": "mandate-operation-success",                                                          // Reason code
+    "desc": "mandate operation has succeeded",                                                    // Reason description
+    "npciErrCode": "00",                                                                          // NPCI error code
+    "npciErrDesc": "SUCCESS",                                                                     // NPCI error code description
+    "npciErrCategory": "NA",                                                                      // NPCI error category
+    "npciRespCode": "00",                                                                         // NPCI response code
+    "npciRespDesc": "SUCCESS",                                                                    // NPCI response code description
+    "setuDescription": "",                                                                        // Setu description
+    "suggestedAction": "",                                                                        // Suggested action
+    "mandateRevokeReason": "merchant-initiated"                                                   // Indicates the reason for revoking the mandate
+  },
+  // Merchant and Reference Information
+  "merchantId": "01JYXYSV8B19XAWSFRPARXY35E",                                                     // Merchant ID
+  "merchantReferenceId": "mandate_123456789",                                                     // mandate referenceId
+  "txnId": "HDF10e4ab8a07f447eea54581383d92b507",                                                 // NPCI Txn.id
+  "txnTs": "2025-06-29T19:12:35+05:30",                                                           // NPCI Txn.ts
+  "rrn": "123456789012",                                                                          // NPCI Txn.custRef
+  "umn": "c27f5fc30d344e9594fce0afa34f8859@mypsp",                                                // Unique Mandate Number from NPCI
+  "mandateId": "01JYXYSV8B19XAWSFRPARXY35E",                                                      // ID of the mandate being operated on
+  // Amount Information
+  "amount": 1000,                                                                                 // Mandate amount in paise
+  "amountLimit": 1000,                                                                            // Mandate amount in paise
+  "endDate": "20032025",                                                                          // Mandate end date in DDMMYYYY format
+  // TPV Specific Information (empty object for non-TPV mandates)
+  "customerAccount": {                                                                            // Payer account details, empty object for non-TPV mandates
+    "encryptedAccountNumber": "fhDBZ4fC2RtNyiW5rB-jDnzzs_YpYwPGerwAwDTd",                         // Encrypted account number
+    "hashedAccountNumber": "d49f354241572a261cfd3a7f210f1919c79fa9993b29e34c5511c3ecefc9f3ea",    // Hashed account number
+    "maskedAccountNumber": "**** **** **** 1234",                                                 // Masked account number
+    "hashedAccountName": "cceaad99aec841a21be45f02368d0d332493a5a62fdda20c3d85bfb617ef176b",      // Hashed account name
+    "maskedAccountName": "M*N* T*O*M*A*S",                                                        // Masked account name
+    "encryptedAccountName": "n6MUSW1KXaSWh1E38zxhh1amv9E6rPmZ2Tw=",                               // Encrypted account name
+    "ifsc": "HDFC0000053",                                                                        // IFSC code
+    "accountType": "SAVINGS"                                                                      // Account type
+  }
+}
+```
+          
+            In addition to <code>mandate_operation.revoke.success</code>, a <code>mandate.revoked</code> event is also sent.
+          
+```json
+{
+  "eventId": "1c94fdeb-2167-443d-99f4-f5fe21d079ae",                                              // Unique event identifier, generated using UUID
+  "eventType": "mandate.revoked",                       
+  "eventTs": "2025-06-29T19:12:35+05:30",                                                         // Event timestamp
+  "resource": "mandate",                              
+  "id": "01JYXYSV8B19XAWSFRPARXY35E",                                                             // Mandate ID
+  "status": "revoked",                                 
+  "reason": {
+    "code": "mandate-revoked",                                                                    // Reason code
+    "desc": "mandate is revoked",                                                                 // Reason description
+    "npciErrCode": "00",                                                                          // NPCI error code
+    "npciErrDesc": "SUCCESS",                                                                     // NPCI error code description
+    "npciErrCategory": "NA",                                                                      // NPCI error category
+    "npciRespCode": "00",                                                                         // NPCI response code
+    "npciRespDesc": "SUCCESS",                                                                    // NPCI response code description
+    "setuDescription": "",                                                                        // Setu description
+    "suggestedAction": "",                                                                        // Suggested action
+    "mandateRevokeReason": "merchant-initiated"                                                   // Indicates the reason for revoking the mandate
+  },
+  // Merchant and Reference Information
+  "merchantId": "01JYXYSV8B19XAWSFRPARXY35E",                                                     // Merchant ID
+  "merchantReferenceId": "mandate_123456789",                                                     // mandate referenceId
+  "txnId": "HDF10e4ab8a07f447eea54581383d92b507",                                                 // NPCI Txn.id
+  "txnTs": "2025-06-29T19:12:35+05:30",                                                           // NPCI Txn.ts
+  "rrn": "123456789012",                                                                          // NPCI Txn.custRef
+  "umn": "c27f5fc30d344e9594fce0afa34f8859@mypsp",                                                // Unique Mandate Number from NPCI
+  "mandateId": "01JYXYSV8B19XAWSFRPARXY35E",                                                      // Same as id field
+  // Amount Information
+  "amount": 1000,                                                                                 // Current mandate amount in paise
+  "amountLimit": 1000,                                                                            // Current mandate amount in paise
+  "endDate": "20032025",                                                                          // Current mandate end date in DDMMYYYY format
+  // TPV Specific Information (empty object for non-TPV mandates)
+  "customerAccount": {                                                                            // Payer account details, empty object for non-TPV mandates
+    "encryptedAccountNumber": "fhDBZ4fC2RtNyiW5rB-jDnzzs_YpYwPGerwAwDTd",                         // Encrypted account number
+    "hashedAccountNumber": "d49f354241572a261cfd3a7f210f1919c79fa9993b29e34c5511c3ecefc9f3ea",    // Hashed account number
+    "maskedAccountNumber": "**** **** **** 1234",                                                 // Masked account number
+    "hashedAccountName": "cceaad99aec841a21be45f02368d0d332493a5a62fdda20c3d85bfb617ef176b",      // Hashed account name
+    "maskedAccountName": "M*N* T*O*M*A*S",                                                        // Masked account name
+    "encryptedAccountName": "n6MUSW1KXaSWh1E38zxhh1amv9E6rPmZ2Tw=",                               // Encrypted account name
+    "ifsc": "HDFC0000053",                                                                        // IFSC code
+    "accountType": "SAVINGS"                                                                      // Account type
+  }
+}
+```
+
+  </Tab>
+  <Tab title="Mandate revoke failed">
+
+          
+            The following param values indicate this state—
+            <ul>
+              <li>
+                <code>operation</code> will be <code>revoke</code>
+              </li>
+              <li>
+                <code>eventType</code> will be 
+                <code>mandate_operation.revoke.failed</code>
+              </li>
+              <li>
+                <code>status</code> will be <code>failed</code>
+              </li>
+            </ul>
+          
+```json
+{
+  "eventId": "1c94fdeb-2167-443d-99f4-f5fe21d079ae",                                              // Unique event identifier, generated using UUID
+  "eventType": "mandate_operation.revoke.failed",      
+  "eventTs": "2025-06-29T19:12:35+05:30",                                                         // Event timestamp
+  "resource": "mandate_operation",                    
+  "id": "01JYXYSV8B19XAWSFRPARXY35E",                                                             // Mandate operation ID
+  "operation": "revoke",                              
+  "status": "failed",                                
+  // Failure reason object
+  "reason": {
+    "code": "mandate-operation-failed",                                                           // Reason code
+    "desc": "INVALID / INCORRECT MPIN",                                                           // Reason description
+    "npciErrCode": "UM8",                                                                         // NPCI error code
+    "npciErrDesc": "RESPMANDATE DECLINED BY REMITTER BANK",                                       // NPCI error code description
+    "npciErrCategory": "BD",                                                                      // NPCI error category
+    "npciRespCode": "ZM",                                                                         // NPCI response code
+    "npciRespDesc": "INVALID / INCORRECT MPIN",                                                   // NPCI response code description
+    "setuDescription": "",                                                                        // Setu description
+    "suggestedAction": "",                                                                        // Suggested action for the user
+    "mandateRevokeReason": "merchant-initiated"                                                   // Indicates the reason for revoking the mandate
+  },
+  // Merchant and Reference Information
+  "merchantId": "01JYXYSV8B19XAWSFRPARXY35E",                                                     // Merchant ID
+  "merchantReferenceId": "mandate_123456789",                                                     // mandate referenceId
+  "txnId": "HDF10e4ab8a07f447eea54581383d92b507",                                                 // NPCI Txn.id
+  "txnTs": "2025-06-29T19:12:35+05:30",                                                           // NPCI Txn.ts
+  "rrn": "123456789012",                                                                          // NPCI Txn.custRef
+  "umn": "c27f5fc30d344e9594fce0afa34f8859@mypsp",                                                // Unique Mandate Number from NPCI
+  "mandateId": "01JYXYSV8B19XAWSFRPARXY35E",                                                      // ID of the mandate being operated on
+  // Amount Information
+  "amount": 1000,                                                                                 // Current mandate amount in paise
+  "amountLimit": 1000,                                                                            // Current mandate amount in paise
+  "endDate": "20032025",                                                                          // Mandate end date in DDMMYYYY format
+  // TPV Specific Information (empty object for non-TPV mandates)
+  "customerAccount": {                                                                            // Payer account details, empty object for non-TPV mandates
+    "encryptedAccountNumber": "fhDBZ4fC2RtNyiW5rB-jDnzzs_YpYwPGerwAwDTd",                         // Encrypted account number
+    "hashedAccountNumber": "d49f354241572a261cfd3a7f210f1919c79fa9993b29e34c5511c3ecefc9f3ea",    // Hashed account number
+    "maskedAccountNumber": "**** **** **** 1234",                                                 // Masked account number
+    "hashedAccountName": "cceaad99aec841a21be45f02368d0d332493a5a62fdda20c3d85bfb617ef176b",      // Hashed account name
+    "maskedAccountName": "M*J*O*H*N* D*O*E",                                                      // Masked account name
+    "encryptedAccountName": "n6MUSW1KXaSWh1E38zxhh1amv9E6rPmZ2Tw=",                               // Encrypted account name
+    "ifsc": "HDFC0000053",                                                                        // IFSC code
+    "accountType": "SAVINGS"                                                                      // Account type
+  }
+}
+```
+          
+            In addition to <code>mandate_operation.revoke.failed</code>, a mandate status event is also sent to indicate current mandate status.
+          
+
+  </Tab>
+</Tabs>

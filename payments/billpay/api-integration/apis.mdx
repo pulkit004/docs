@@ -1,0 +1,419 @@
+---
+sidebar_title: List of APIs
+page_title: BBPS COU — List of APIs
+order: 2
+visible_in_sidebar: true
+---
+
+# Quickstart—API integration
+
+Below is a quick summary of the APIs you need to start integrating with for testing out the BBPS COU product.
+
+The primary actions you will take as an agent of the BBPS system, is to let your customers fetch bills from any business listed on BBPS, and let them pay said business.
+
+For this, the core `fetch`, `pay` and `dispute` APIs are asynchronous. Each API has a `request` endpoint and a `response` endpoint. The `request` endpoint registers the call and the `response` endpoint is used to retrieve the status of the registered call.
+
+<hr class="primary" />
+
+### Fetch bill
+
+The <a href="/payments/billpay/api-integration/api-reference#/category~Fetch/path~/api/v2/bbps/bills/fetch/request/post">Fetch bill API</a> with endpoint `/bbps/bills/fetch/request` is used to get bill details for a customer. You need to pass the details of the customer and also the business they want to fetch their bill from.
+
+For e.g., if your customer wants to pay their phone bill for Vodafone Postpaid, you will need to provide—
+
+<ul>
+    <li>
+        <p>the customer's identifier (mobile number in this case)</p>
+    </li>
+    <li>
+        <p>the business's identifier (BBPS ID for Vodafone, in this case)</p>
+    </li>
+</ul>
+
+Optionally, you can also register the customer with this biller simultaneously to receive future bills as and when they are generated (See [UPMS Integration Guide](payments/billpay/api-integration/upms)).
+If you include the `mandate` object in the request, a registration will be initiated for the customer with the biller.
+
+
+<Accordion title="Sample Request">
+```json
+{
+  "customer": {
+    "mobile": "9505987798",
+    "customerParams": [
+      {
+        "name": "Parameter 1",
+        "value": "Value 1"
+      },
+      {
+        "name": "Parameter 2",
+        "value": "Value 2"
+      },
+      {
+        "name": "Parameter 3",
+        "value": "Value 3"
+      }
+    ]
+  },
+  "agent": {
+    "app": "SmartPay",
+    "channel": "INT",
+    "geocode": "19.0139,72.8254",
+    "id": "AX01AI06512391457204",
+    "ifsc": "ICIC0000152",
+    "imei": "123456789012345",
+    "ip": "124.170.23.24",
+    "mac": "48-4D-7E-CB-DB-6F",
+    "mobile": "9481773011",
+    "os": "iOS",
+    "postalCode": "600001",
+    "terminalId": "6000011234"
+  },
+  "biller": {
+    "id": "VODA00000MUM03"
+  },
+  // optional - include to register customer with biller using UPMS
+  "mandate": {
+    "registrationType": "VIEW_N_PAY",
+    "billPeriod": "ASPRESENTED"
+  }
+}
+
+```
+</Accordion>
+
+<br />
+
+You get a `refId` in the response, a unique identifier that can be further used to check the status of the bill fetch. If a UPMS registration was requested, the response will also include `upmsRegistration.refId` and `upmsRegistration.status`.
+
+
+<Accordion title="Sample Response">
+```json
+{
+    "data": {
+        "refId": "LNMSQQR4RKT7X1UGPY7JGUV454PL9T2C689",
+        "upmsRegistration": {
+            "status": "PENDING", 
+            "refId": "HENSVVR4QOS7X1UGPY7JGUV444P10102202"
+        }
+    },
+    "success": true,
+    "traceId": "C3SFG0O6N88R6UI7EQ" 
+}
+
+```
+</Accordion>
+<br />
+
+You may also use the `/bbps/bills/fetch/response` endpoint with above `refId` to check status of the bill fetch—
+
+<Accordion title="Sample Request">
+```json
+{
+    "refId": "LNMSQQR4RKT7X1UGPY7JGUV454PL9T2C689"
+}
+```
+</Accordion>
+
+
+In the response you either get the bill details, or "Processing" status if the bill fetch is still in progress.
+
+<Accordion title="Sample response">
+```json
+		{
+			"data": {
+				"additionalInfo": [
+					{
+						"name": "Distributor Contact",
+						"value": "Cockatoojelly"
+					},
+					{
+						"name": "Distributor Name",
+						"value": "Frightstripe"
+					},
+					{
+						"name": "Consumer Number",
+						"value": "105"
+					},
+					{
+						"name": "Consumer Address",
+						"value": "Samuraipsychadelic"
+					}
+				],
+				"bills": [
+                    {
+                        "amount": 300000,
+                        "billDate": "2021-09-13",
+                        "billNumber": "8394852342371080869",
+                        "billPeriod": "Monthly",
+                        "customerName": "William Miller",
+                        "dueDate": "2021-09-26",
+						"paymentOptions": [
+							{
+								"name": "3 month EMI",
+								"amount": 900000,
+								"minAmount": 300000,
+								"maxAmount": 1500000,
+								"amountMultiple": 10000
+							},
+							{
+								"name": "6 month EMI",
+								"amount": 1800000,
+								"minAmount": 600000,
+								"maxAmount": 3000000,
+								"amountMultiple": 10000
+							}
+						]
+                    }
+                ],
+				"billerResponseType": "SINGLE", 
+				"billerRefId": "4047076513",
+				"exactness": "Exact",
+				"paymentLimits": [
+					{
+						"maxLimit": 20000000,
+						"minLimit": 100,
+						"paymentMode": "Internet Banking",
+						"supportsPendingStatus": false
+					},
+					{
+						"maxLimit": 20000000,
+						"minLimit": 100,
+						"paymentMode": "Debit Card",
+						"supportsPendingStatus": false
+					},
+					{
+						"maxLimit": 20000000,
+						"minLimit": 100,
+						"paymentMode": "Credit Card",
+						"supportsPendingStatus": false
+					},
+					{
+						"maxLimit": 20000000,
+						"minLimit": 100,
+						"paymentMode": "Prepaid Card",
+						"supportsPendingStatus": false
+					},
+					{
+						"maxLimit": 20000000,
+						"minLimit": 100,
+						"paymentMode": "IMPS",
+						"supportsPendingStatus": false
+					},
+					{
+						"maxLimit": 4999900,
+						"minLimit": 100,
+						"paymentMode": "Cash",
+						"supportsPendingStatus": false
+					},
+					{
+						"maxLimit": 20000000,
+						"minLimit": 100,
+						"paymentMode": "UPI",
+						"supportsPendingStatus": false
+					},
+					{
+						"maxLimit": 20000000,
+						"minLimit": 100,
+						"paymentMode": "Wallet",
+						"supportsPendingStatus": false
+					},
+					{
+						"maxLimit": 20000000,
+						"minLimit": 100,
+						"paymentMode": "NEFT",
+						"supportsPendingStatus": false
+					},
+					{
+						"maxLimit": 20000000,
+						"minLimit": 100,
+						"paymentMode": "AEPS",
+						"supportsPendingStatus": false
+					},
+					{
+						"maxLimit": 20000000,
+						"minLimit": 100,
+						"paymentMode": "Account Transfer",
+						"supportsPendingStatus": false
+					}
+				],
+				"refId": "C51JQ9ED608P36RN28GGM9L63RN12591837",
+				"status": "Success"
+			},
+			"success": true,
+			"traceId": "C51JQCUD608P36RN28H0"
+		}
+
+```
+</Accordion>
+
+<hr class="primary" />
+
+### Pay bill
+
+The <a href="/payments/billpay/api-integration/api-reference#/category~Pay/path~/api/v2/bbps/bills/payment/request/post" target="_blank">Pay bill API</a> is used to send details of a payment done by a user on your app/website to Setu. Setu uses this information to confirm a payment with the biller.
+
+<hr class="primary" />
+
+### Raise dispute
+
+The <a href="/payments/billpay/api-integration/api-reference#/category~Dispute/path~/api/v2/bbps/bills/complaint/request/post" target="_blank">Raise Dispute API</a> is used to Raise a compliant for a payment done by a user on your app/website to Setu. Setu uses this information and raises a compliant on the BBPS Platform.
+
+<hr class="primary" />
+
+### List data in bulk
+
+For your convenience, Setu also provides actions to list data in bulk, that can come in handy for keeping your systems up to date with the latest data. The following APIs are available—
+
+<ul>
+    <li>
+        <a
+            href="/payments/billpay/api-integration/api-reference#/category~List/path~/api/v2/bbps/categories/get"
+        >
+            List categories
+        </a>
+        —lists all categories on BBPS.
+    </li>
+    <li>
+        <a
+            href="/payments/billpay/api-integration/api-reference#/category~List/path~/api/v2/bbps/billers/get"
+        >
+            List billers
+        </a>
+        —lists all billers on BBPS.
+    </li>
+    <li>
+        <a
+            href="/payments/billpay/api-integration/api-reference#/category~List/operation~getBillerPlans"
+        >
+            List plans
+        </a>
+        —lists all plans for billers on BBPS.
+    </li>
+    <li>
+        <a
+            href="/payments/billpay/api-integration/api-reference#/category~List/path~/api/v2/bbps/disputes/get"
+        >
+            List disputes
+        </a>
+        —lists all the raised disputes using the <a target="_blank" href="/payments/billpay/api-integration/api-reference#/category~Dispute/path~/api/v2/bbps/bills/complaint/request/post">Dispute API</a>.
+    </li>
+</ul>
+
+<hr class="primary" />
+
+### Managing Customer Registrations via UPMS
+
+These APIs allow you to manage the lifecycle of UPMS (Unified Presentment Management Service) registrations for your customers. Refer to the [UPMS Integration Guide](/payments/billpay/api-integration/upms) for detailed flows and callback handling.
+
+#### Viewing Registration Details
+
+To retrieve the current status and details of a specific, existing UPMS registration.
+
+**API Reference:** <a href="/payments/billpay/api-integration/api-reference#/category~UPMS/operation~ViewUPMSRegistration" target="_blank">GET /api/v2/upms/registrations/\{upmsRegistrationRefID\}</a>
+
+<Accordion title="Sample Success Response">
+```json
+{
+    "data": {
+        "biller": {
+        "id": "ABLP01000ANP03"
+        },
+        "createdAt": "2025-04-24T14:38:46.377Z",
+        "customer": {
+        "customerParams": [
+            {
+            "name": "Roll No",
+            "value": "27257063"
+            }
+        ],
+        "mobile": "9039403265",
+        "name": "Priya Shukla"
+        },
+        "mandate": {
+        "billPeriod": "ASPRESENTED",
+        "billerParams": [
+            {
+            "name": "Low Balance Threshold",
+            "value": "500"
+            }
+        ],
+        "debitInfo": {
+            "amount": 999999999,
+            "currency": 356, 
+            "debitDate": "10-Feb",
+            "paymentMode": "Internet Banking",
+            "type": "FIXED_AMOUNT"
+        },
+        "registrationType": "AUTO_PAY",
+        "toDate": "2025-12-22"
+        },
+        "refId": "D054PTM52FL7R8CJPQ90GZ2ORTG51142008",
+        "status": "SUCCESS",
+        "updatedAt": "2025-04-24T14:38:47.389Z" 
+    },
+    "success": true,
+    "traceId": "D055CNT3GMB863CND9LG"
+}
+
+```
+</Accordion>
+<br />
+
+<hr class="tertiary" />
+
+#### Updating a Registration
+
+To modify specific details of an existing, active UPMS registration. This is an asynchronous operation; the final result is delivered via the [Update UPMS Registration webhook](/content/payments/billpay/api-integration/webhooks.mdx#update-upms-registration-webhook).
+
+**API Reference:** <a href="/payments/billpay/api-integration/api-reference#/category~UPMS/operation~UpdateUPMSRegistration" target="_blank">PATCH /api/v2/upms/registrations/\{upmsRegistrationRefID\}</a>
+
+<Accordion title="Sample Request Body">
+```json
+{
+    "mandate": {
+        "toDate": "2025-12-31",
+        "debitInfo": {
+            "amount": 750000 
+        }
+    }
+}
+
+```
+</Accordion>
+<br />
+<Accordion title="Sample Success Response">
+```json
+{
+    "success": true,
+    "traceId": "CV4PE82LTNJE9O014OE0"
+}
+
+```
+</Accordion>
+
+<hr class="tertiary" />
+
+#### Cancelling a Registration
+
+To permanently cancel an existing UPMS registration. This is an asynchronous operation; confirmation comes via the [Cancel UPMS Registration webhook](/content/payments/billpay/api-integration/webhooks.mdx#cancel-upms-registration-webhook).
+
+**API Reference:** <a href="/payments/billpay/api-integration/api-reference#/category~UPMS/operation~CancelUPMSRegistration" target="_blank">DELETE /api/v2/upms/registrations/\{upmsRegistrationRefID\}</a>
+
+<Accordion title="Sample Success Response">
+```json
+{
+    "success": true,
+    "traceId": "CV4PE82LTNJE9O014OE0"
+}
+
+```
+</Accordion>
+
+<hr class="primary" />
+
+### Check server health
+
+The <a href="/payments/billpay/api-integration/api-reference#/category~Health/operation~getHealth">health check API</a> tells you the health of the Setu BillPay server.
+
+Aside from the above, there are other APIs which are also vital for a complete customer payment experience. See the <a href="/payments/billpay/api-integration/api-reference" target="_blank">full API reference</a> for more details.
+

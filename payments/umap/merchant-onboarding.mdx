@@ -1,0 +1,129 @@
+---
+sidebar_title: Merchant on-boarding
+page_title: UPI Setu - Merchant onboarding
+order: 2
+visible_in_sidebar: true
+---
+
+## Merchant on-boarding
+
+
+  PREREQUISITES&nbsp;
+
+<a href="/payments/umap/quickstart/aggregators" target="_self">
+  🌟 Aggregator quickstart ↗
+</a>
+<br />
+<a href="/payments/umap/api-integration/aggregators" target="_self">
+  🌟 Start API integration for aggregators ↗
+</a>
+
+<hr class="primary" />
+
+<Warning>
+  The merchant on-boarding APIs are only relevant for an aggregator. If you are
+  an individual merchant, you can proceed to the 
+  <a href="/payments/umap/quickstart" target="_self">
+    merchant quickstart
+  </a> 
+  and either of our product pages 
+  <a href="/payments/umap/payments" target="_self">
+    UPI payments
+  </a> 
+  or 
+  <a href="/payments/umap/mandates" target="_self">
+    UPI mandates
+  </a>
+  .
+</Warning>
+
+<hr class="primary" />
+
+#### Steps to on-board a merchant
+
+An **aggregator** can seamlessly on-board merchants onto the UPI Setu ecosystem, and enable them to start accepting UPI payments. This journey starts from collecting a merchant’s business details, setting up their configuration and as the final step activation of the merchant’s ability to process transactions.
+
+<hr class="tertiary" />
+
+###### Step 1 - Share information about merchant
+
+As the first step, the operations team gathers necessary details from the merchant, ensuring that the UPI Setu system has all the relevant information to proceed with the on-boarding process.
+
+<hr class="tertiary" />
+
+###### Step 2 - Setup a merchant
+
+After getting the merchant's information, a preliminary verification is conducted. Then, a record for the merchant is created in the UPI Setu system, which formally initiates their on-boarding journey.
+
+<a href="/payments/umap/merchant-onboarding/create-merchant-api" target="_self">
+  Create merchant API ↗
+</a>
+
+<hr class="tertiary" />
+
+###### Step 3 - Register a VPA
+
+A VPA has to be created for the merchant, before they can start transacting on UPI Setu. This gives the merchant the capability to accept payments via UPI, completing the on-boarding process. This can include 2 steps—
+
+**Check if a VPA is available (optional)**
+
+This API helps you check the availability of a desired VPA, to ensure it is unique and can be assigned to the merchant without conflicts.
+
+
+  <a
+    href="/payments/umap/merchant-onboarding/check-vpa-availability-api"
+  >
+    Check VPA availability API ↗
+  </a>
+
+
+<br />
+
+**Register VPA (required)**
+
+The next API is used to assign a VPA to the merchant. With this, merchant on-boarding is completed seamlessly! The merchant can now initiate transactions on UPI.
+
+
+  <a href="/payments/umap/merchant-onboarding/create-vpa-api" target="_self">
+    Create VPA API ↗
+  </a>
+
+
+<hr class="primary" />
+
+#### Manage your merchants
+
+###### Update merchant status
+
+If a merchant needs to be disabled by an aggregator then they can call this API to update their status. If a merchant is disabled UPI Setu will decline all transactions to the VPA assigned to this particular merchant.
+
+
+  <a
+    href="/payments/umap/api-reference#/category~merchant/operation~merchant#updateTxnStatus"
+  >
+    Update merchant status API ↗
+  </a>
+
+
+###### Update merchant details
+
+This API can be called to update the information associated with the merchant like settlement configuration or KYC information that may be required for accepting different payment instruments on UPI.
+
+
+  <a
+    href="/payments/umap/api-reference#/category~merchant/operation~merchant#updateConfig"
+  >
+    Update merchant details API ↗
+  </a>
+
+
+<br />
+<br />
+
+<Card title="Payments" href="/payments/umap/api-integration/aggregators">
+  Enable UPI payments with QR, Collect & TPV
+</Card>
+<Card title="Mandates" href="/payments/umap/api-integration/merchants">
+  Enable recurring payments with UPI Mandates
+</Card>
+

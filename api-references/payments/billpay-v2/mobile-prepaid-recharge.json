@@ -1,0 +1,2393 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Prepaid Mobile Recharge",
+    "x-logo": {
+      "url": "https://setu-customer-success.s3.ap-south-1.amazonaws.com/icons/setu-logo-dp-on-tp.svg",
+      "altText": "Prepaid Mobile Recharge"
+    },
+    "version": "1.0.0",
+    "description": "Process flow for prepaid recharge payments."
+  },
+  "servers": [
+    {
+      "url": "https://prepaid.setu.co",
+      "description": "Production"
+    },
+    {
+      "url": "https://prepaid-uat.setu.co",
+      "description": "UAT"
+    }
+  ],
+  "paths": {
+    "/v1/users/login": {
+      "servers": [
+        {
+          "url": "https://accountservice.setu.co"
+        }
+      ],
+      "post": {
+        "summary": "Token API",
+        "description": "Use this endpoint to obtain a Bearer token required for all other API calls.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ClientID",
+                  "Secret",
+                  "grant_type"
+                ],
+                "properties": {
+                  "ClientID": {
+                    "type": "string",
+                    "description": "The client ID provided by Setu for your application."
+                  },
+                  "Secret": {
+                    "type": "string",
+                    "description": "The client secret provided by Setu for your application. Keep this confidential."
+                  },
+                  "grant_type": {
+                    "type": "string",
+                    "description": "The OAuth2 grant type. Must be set to 'client_credentials'.",
+                    "enum": [
+                      "client_credentials"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "ClientID": "XXXX-XXXX-XXXX-XXXX",
+                "Secret": "XXXXXXXXXXXXXXXXX",
+                "grant_type": "client_credentials"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authentication successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "access_token",
+                    "refresh_token"
+                  ],
+                  "properties": {
+                    "access_token": {
+                      "type": "string",
+                      "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                      "description": "Bearer token to be used in Authorization header for subsequent API calls"
+                    },
+                    "refresh_token": {
+                      "type": "string",
+                      "example": "",
+                      "description": "Refresh token (currently not used)"
+                    }
+                  }
+                },
+                "example": {
+                  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+                  "refresh_token": ""
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer",
+                      "example": 401,
+                      "description": "HTTP status code"
+                    },
+                    "type": {
+                      "type": "string",
+                      "example": "",
+                      "description": "Error type"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "You are not authenticated to perform the requested action.",
+                      "description": "Error message"
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "example": "21fc3650-21c3-498a-b83e-543301045fcb",
+                      "description": "Unique identifier for tracing the request"
+                    }
+                  }
+                },
+                "example": {
+                  "status": 401,
+                  "type": "",
+                  "message": "You are not authenticated to perform the requested action.",
+                  "traceId": "21fc3650-21c3-498a-b83e-543301045fcb"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fetch-operator-details": {
+      "post": {
+        "tags": [
+          "Fetch"
+        ],
+        "summary": "API to fetch operator details for mobile number",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "customer"
+                ],
+                "properties": {
+                  "customer": {
+                    "type": "object",
+                    "required": [
+                      "billParameters"
+                    ],
+                    "properties": {
+                      "mobile": {
+                        "type": "string",
+                        "example": "9192990013",
+                        "description": "The login mobile number of the initiating recharge"
+                      },
+                      "billParameters": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "name",
+                            "value"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "example": "Mobile Number",
+                              "description": "The display name of the parameter."
+                            },
+                            "value": {
+                              "type": "string",
+                              "example": "7066573353",
+                              "description": "The value of the customer mobile number whose details are being fetched."
+                            }
+                          }
+                        },
+                        "description": "Parameters for fetching Operator and Location details for mobile number."
+                      }
+                    },
+                    "description": "The details needed for fetching operator details."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "trace_id"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": "true",
+                      "description": "status of API call"
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "mobile_number",
+                        "current_operator",
+                        "current_location",
+                        "previous_operator",
+                        "previous_location",
+                        "ported"
+                      ],
+                      "properties": {
+                        "mobile_number": {
+                          "type": "string",
+                          "example": "7066573354",
+                          "description": "The 10-digit mobile number for which the operator details are retrieved."
+                        },
+                        "current_operator": {
+                          "type": "string",
+                          "example": "jio",
+                          "description": "Valid Network provider `jio` `airtel` `vi` `bsnl` `mtnl` "
+                        },
+                        "current_location": {
+                          "type": "string",
+                          "example": "Maharashtra",
+                          "description": "Operator Circle , valid values are : `Kolkata `,` Mumbai `,` Delhi `,` Chennai `,` Maharashtra `,` Gujarat `,` Andhra Pradesh `,` Karnataka `,` Tamil Nadu `,` Kerala `,` Punjab `,` Haryana `,` Uttar Pradesh (East) `,` Uttar Pradesh (West) `,` Madhya Pradesh `,` Rajasthan `,` West Bengal & AN Island `,` Orissa `,` Himachal Pradesh `,` Bihar & Jharkhand `,` Assam `,` NorthEast `,` J&K `,` Uttaranchal `,` All `,` IND`"
+                        },
+                        "previous_operator": {
+                          "type": "string",
+                          "example": "jio",
+                          "description": "Previous Network provider `jio` `airtel` `vi` `bsnl` `mtnl`. Incase of it is never ported `None` "
+                        },
+                        "previous_location": {
+                          "type": "string",
+                          "example": "Maharashtra",
+                          "description": "Previous Operator Circle if any , valid values are : `Kolkata `,` Mumbai `,` Delhi `,` Chennai `,` Maharashtra `,` Gujarat `,` Andhra Pradesh `,` Karnataka `,` Tamil Nadu `,` Kerala `,` Punjab `,` Haryana `,` Uttar Pradesh (East) `,` Uttar Pradesh (West) `,` Madhya Pradesh `,` Rajasthan `,` West Bengal & AN Island `,` Orissa `,` Himachal Pradesh `,` Bihar & Jharkhand `,` Assam `,` NorthEast `,` J&K `,` Uttaranchal `,` All `,` IND`"
+                        },
+                        "ported": {
+                          "type": "boolean",
+                          "example": "true",
+                          "description": "Parameter indicating if mobile number was ported previously"
+                        }
+                      },
+                      "description": "Details for listing mobile number details required for fetching plans and recharge"
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "example": "dMXpKMx4TBKsu8ro1559WeYZS21Og5",
+                      "description": "Identifier associated with this response for debug purposes"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Ok"
+          },
+          "400": {
+            "description": "Invalid Product Instance ID",
+            "headers": {
+              "content-length": {
+                "schema": {
+                  "type": "string",
+                  "example": "210"
+                }
+              },
+              "date": {
+                "schema": {
+                  "type": "string",
+                  "example": "Sun, 13 Oct 2024 20:13:17 GMT"
+                }
+              },
+              "server": {
+                "schema": {
+                  "type": "string",
+                  "example": "uvicorn"
+                }
+              },
+              "x-trace-id": {
+                "schema": {
+                  "type": "string",
+                  "example": "10a5b1c5-9941-4551-b76a-35be8697c59d"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "ERR007"
+                        },
+                        "failureReason": {
+                          "type": "string",
+                          "example": "invalid-params"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Mobile number should be 10 digit"
+                        }
+                      }
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "f44e8a89-2bfe-457b-87f6-f829c373761c"
+                    }
+                  }
+                },
+                "examples": {
+                  "400": {
+                    "value": {
+                      "error": {
+                        "code": "ERR009",
+                        "failureReason": "invalid-instance-id",
+                        "message": "Invalid Product Instance ID: 91b09564-c250-4823-a262-7464c171974ea"
+                      },
+                      "success": false,
+                      "trace_id": "10a5b1c5-9941-4551-b76a-35be8697c59d"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "error",
+                    "trace_id"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message",
+                        "failureReason"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "ERR009"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Invalid Product Instance ID: "
+                        },
+                        "failureReason": {
+                          "type": "string",
+                          "example": "invalid-instance-id"
+                        }
+                      }
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "d1m1kslcjsji7vn3b5vg"
+                    }
+                  }
+                },
+                "examples": {
+                  "invalid-instance-id": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "ERR009",
+                        "message": "Invalid Product Instance ID: b7e2c9a1-5d4f-4c8e-9f3a-2a1b6c7d8e9f",
+                        "failureReason": "invalid-instance-id"
+                      },
+                      "trace_id": "d1m1kslcjsji7vn3b5vg"
+                    }
+                  },
+                  "balance-api-unavailable-in-uat": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "ERR012",
+                        "message": "Balance API is not available in UAT environment",
+                        "failureReason": "balance-api-unavailable-in-uat"
+                      },
+                      "trace_id": "d1m1j6kd7qs2b5gbln8g"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Upstream API Connectivity Error",
+            "headers": {
+              "content-length": {
+                "schema": {
+                  "type": "string",
+                  "example": "183"
+                }
+              },
+              "date": {
+                "schema": {
+                  "type": "string",
+                  "example": "Sun, 13 Oct 2024 20:18:38 GMT"
+                }
+              },
+              "server": {
+                "schema": {
+                  "type": "string",
+                  "example": "uvicorn"
+                }
+              },
+              "x-trace-id": {
+                "schema": {
+                  "type": "string",
+                  "example": "98ade67b-89d8-4b55-80c8-6e41d25d3442"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "ERR999"
+                        },
+                        "failureReason": {
+                          "type": "string",
+                          "example": "upstream-connectivity-error"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Upstream API Connectivity Error"
+                        }
+                      }
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "98ade67b-89d8-4b55-80c8-6e41d25d3442"
+                    }
+                  }
+                },
+                "examples": {
+                  "500": {
+                    "value": {
+                      "error": {
+                        "code": "ERR999",
+                        "failureReason": "upstream-connectivity-error",
+                        "message": "Upstream API Connectivity Error"
+                      },
+                      "success": false,
+                      "trace_id": "98ade67b-89d8-4b55-80c8-6e41d25d3442"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-PRODUCT-INSTANCE-ID",
+            "required": true,
+            "description": "Unique identifier provided by Setu that represents your product instance.",
+            "example": "b7e2c9a1-5d4f-4c8e-9f3a-2a1b6c7d8e9f",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "description": "Bearer token for authorization. Format: 'Bearer {token}' where {token} is access token recieved from token API.",
+            "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/fetch-plans": {
+      "post": {
+        "tags": [
+          "Fetch"
+        ],
+        "summary": "API to fetch prepaid plans for a mobile number",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "customer"
+                ],
+                "properties": {
+                  "customer": {
+                    "type": "object",
+                    "required": [
+                      "billParameters"
+                    ],
+                    "properties": {
+                      "mobile": {
+                        "type": "string",
+                        "example": "7566628882",
+                        "description": "The login mobile number of the initiating recharge"
+                      },
+                      "billParameters": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "name",
+                            "value"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "example": "Mobile Number",
+                              "description": "The display name of the parameter."
+                            },
+                            "value": {
+                              "type": "string",
+                              "example": "7066573353",
+                              "description": "The value of the customer mobile number whose details are being fetched."
+                            }
+                          }
+                        },
+                        "description": "Parameters for fetching prepaid plans, including Mobile Number, Operator, and Location.",
+                        "example": [
+                          {
+                            "name": "Mobile Number",
+                            "value": "7066573353"
+                          },
+                          {
+                            "name": "Operator",
+                            "value": "jio"
+                          },
+                          {
+                            "name": "Location",
+                            "value": "Maharashtra"
+                          }
+                        ]
+                      }
+                    },
+                    "description": "The details needed for fetching prepaid plans."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "trace_id"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": "true",
+                      "description": "Status of API call"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "plans": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "talktime": {
+                                "type": "string",
+                                "example": "0.0",
+                                "description": "Talktime available with plan"
+                              },
+                              "plan_name": {
+                                "type": "string",
+                                "example": "Unlimited Talktime",
+                                "description": "Name of the prepaid plan"
+                              },
+                              "amount": {
+                                "type": "number",
+                                "example": 19900,
+                                "description": "Price of the plan in paise (1/100 of a rupee). For example, 19900 paise = 199 INR."
+                              },
+                              "validity": {
+                                "type": "string",
+                                "example": "28 days",
+                                "description": "Validity period of the plan"
+                              },
+                              "plan_description": {
+                                "type": "string",
+                                "example": "Unlimited calls with 1.5GB/day",
+                                "description": "Details of the plan benefits"
+                              },
+                              "service_provider": {
+                                "type": "string",
+                                "example": "Jio",
+                                "description": "Service Provider"
+                              }
+                            }
+                          },
+                          "description": "List of available prepaid plans"
+                        }
+                      },
+                      "description": "Details for listing available plans for the mobile number"
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "example": "dMXpKMx4TBKsu8ro1559WeYZS21Og5",
+                      "description": "Identifier associated with this response for debug purposes"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Ok"
+          },
+          "400": {
+            "description": "Invalid Request",
+            "headers": {
+              "content-length": {
+                "schema": {
+                  "type": "string",
+                  "example": "211"
+                }
+              },
+              "date": {
+                "schema": {
+                  "type": "string",
+                  "example": "Mon, 14 Oct 2024 03:47:13 GMT"
+                }
+              },
+              "server": {
+                "schema": {
+                  "type": "string",
+                  "example": "uvicorn"
+                }
+              },
+              "x-trace-id": {
+                "schema": {
+                  "type": "string",
+                  "example": "18cc0c0d-2fa7-4c44-92bd-d15523a7e366"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "ERR007"
+                        },
+                        "failureReason": {
+                          "type": "string",
+                          "example": "invalid-params"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Invalid operator name viax"
+                        }
+                      }
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "cb7f237d-2b6e-49da-b471-327848df324a"
+                    }
+                  }
+                },
+                "examples": {
+                  "400": {
+                    "value": {
+                      "error": {
+                        "code": "ERR007",
+                        "failureReason": "invalid-params",
+                        "message": "Mobile number should be numeric"
+                      },
+                      "success": false,
+                      "trace_id": "3b4feff1-76bb-4443-a398-9000f9f424b7"
+                    }
+                  },
+                  "Fetch Plans": {
+                    "value": {
+                      "error": {
+                        "code": "ERR009",
+                        "failureReason": "invalid-instance-id",
+                        "message": "Invalid Product Instance ID: 91b09564-c250-4823-a262-7464c171974eaa"
+                      },
+                      "success": false,
+                      "trace_id": "18cc0c0d-2fa7-4c44-92bd-d15523a7e366"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Upstream API connectivity error",
+            "headers": {
+              "content-length": {
+                "schema": {
+                  "type": "string",
+                  "example": "183"
+                }
+              },
+              "date": {
+                "schema": {
+                  "type": "string",
+                  "example": "Mon, 14 Oct 2024 03:43:02 GMT"
+                }
+              },
+              "server": {
+                "schema": {
+                  "type": "string",
+                  "example": "uvicorn"
+                }
+              },
+              "x-trace-id": {
+                "schema": {
+                  "type": "string",
+                  "example": "e40f8f47-7bf7-4a8b-922e-193bb3c0e32c"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "ERR999"
+                        },
+                        "failureReason": {
+                          "type": "string",
+                          "example": "upstream-connectivity-error"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Upstream API Connectivity Error"
+                        }
+                      }
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "e40f8f47-7bf7-4a8b-922e-193bb3c0e32c"
+                    }
+                  }
+                },
+                "examples": {
+                  "Fetch Plans": {
+                    "value": {
+                      "error": {
+                        "code": "ERR999",
+                        "failureReason": "upstream-connectivity-error",
+                        "message": "Upstream API Connectivity Error"
+                      },
+                      "success": false,
+                      "trace_id": "e40f8f47-7bf7-4a8b-922e-193bb3c0e32c"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-PRODUCT-INSTANCE-ID",
+            "required": true,
+            "description": "Unique identifier provided by Setu that represents your product instance.",
+            "example": "b7e2c9a1-5d4f-4c8e-9f3a-2a1b6c7d8e9f",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "description": "Bearer token for authorization. Format: 'Bearer {token}' where {token} is access token recieved from token API.",
+            "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/recharge/request": {
+      "post": {
+        "tags": [
+          "Recharge"
+        ],
+        "summary": "API to initiate a prepaid recharge request for a mobile number",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "customer",
+                  "paymentDetails"
+                ],
+                "properties": {
+                  "customer": {
+                    "type": "object",
+                    "required": [
+                      "billParameters",
+                      "mobile"
+                    ],
+                    "properties": {
+                      "billParameters": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "name",
+                            "value"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "example": "Mobile Number",
+                              "description": "The display name of the parameter."
+                            },
+                            "value": {
+                              "type": "string",
+                              "example": "7066573353",
+                              "description": "The value of the customer mobile number or related info like Operator and Location."
+                            }
+                          }
+                        },
+                        "description": "Parameters for the recharge request, including Mobile Number, Operator, and Location.",
+                        "example": [
+                          {
+                            "name": "Mobile Number",
+                            "value": "7066573353"
+                          },
+                          {
+                            "name": "Operator",
+                            "value": "jio"
+                          },
+                          {
+                            "name": "Location",
+                            "value": "Maharashtra"
+                          }
+                        ]
+                      },
+                      "mobile": {
+                        "type": "string",
+                        "example": "6291400475",
+                        "description": "The mobile number initiating the recharge"
+                      }
+                    },
+                    "description": "Details needed for identifying the customer and the recharge request"
+                  },
+                  "paymentDetails": {
+                    "type": "object",
+                    "required": [
+                      "amount",
+                      "mode",
+                      "paymentRefId",
+                      "paymentParams",
+                      "timestamp"
+                    ],
+                    "properties": {
+                      "amount": {
+                        "type": "number",
+                        "example": 1900,
+                        "description": "Recharge amount in paise (1/100 of a rupee). Must be a positive integer value representing the amount in paise."
+                      },
+                      "mode": {
+                        "type": "string",
+                        "example": "Internet Banking",
+                        "description": "The payment mode used for the recharge. Must be one of: 'Internet Banking', 'UPI', 'Debit Card', 'Credit Card', or 'Wallet'."
+                      },
+                      "paymentParams": {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        },
+                        "description": "Additional payment parameters in case any"
+                      },
+                      "paymentRefId": {
+                        "type": "string",
+                        "example": "TEST6291DD4004750702202402",
+                        "description": "Reference ID for the payment transaction"
+                      },
+                      "timestamp": {
+                        "type": "string",
+                        "example": "2024-02-07T13:54:00+05:30",
+                        "description": "Timestamp of when the payment was initiated, in ISO 8601 format with timezone. Format: YYYY-MM-DDThh:mm:ss+TZ (e.g., '2024-02-07T13:54:00+05:30')."
+                      }
+                    },
+                    "description": "Details of the payment for the recharge"
+                  },
+                  "refId": {
+                    "type": "string",
+                    "example": "REFIDTEST6291DD4004750702202402",
+                    "description": "Optional unique reference ID for the recharge request. If provided, must be an alphanumeric string with length between 5 and 40 characters."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "trace_id"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true,
+                      "description": "Status of API call"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "example": null,
+                          "description": "Error details if any, otherwise null",
+                          "nullable": true
+                        },
+                        "details": {
+                          "type": "object",
+                          "properties": {
+                            "mobile_number": {
+                              "type": "string",
+                              "example": "7066573353",
+                              "description": "Mobile number associated with the transaction"
+                            },
+                            "provider": {
+                              "type": "string",
+                              "example": "vi",
+                              "description": "Provider name"
+                            },
+                            "service_type": {
+                              "type": "string",
+                              "example": "M",
+                              "description": "Represents the service type. Always set to 'M' for Mobile."
+                            },
+                            "is_postpaid": {
+                              "type": "boolean",
+                              "example": false,
+                              "description": "Indicates if the mobile number is postpaid"
+                            },
+                            "is_special": {
+                              "type": "boolean",
+                              "example": false,
+                              "description": "Indicates if this is a special service"
+                            }
+                          },
+                          "description": "Additional details about the recharge"
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "example": 1900,
+                          "description": "Recharge amount in paise"
+                        },
+                        "transactionRefId": {
+                          "type": "string",
+                          "example": "CYJSTPM37695672",
+                          "description": "Unique reference ID for the transaction"
+                        },
+                        "status": {
+                          "type": "string",
+                          "example": "Successful",
+                          "description": "Status of the recharge transaction.\n\nPossible values:\n- `Successful`\n- `Processing`\n- `Failure`"
+                        },
+                        "operatorRefId": {
+                          "type": "string",
+                          "example": "F3MV358Q19",
+                          "description": "Reference ID provided by the operator"
+                        }
+                      },
+                      "description": "Details of the recharge transaction"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "cu7it2r6nmjg00e34e8g",
+                      "description": "Identifier associated with this response for debugging purposes"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Ok"
+          },
+          "422": {
+            "description": "Invalid Request Parameters",
+            "headers": {
+              "content-length": {
+                "schema": {
+                  "type": "string",
+                  "example": "269"
+                }
+              },
+              "date": {
+                "schema": {
+                  "type": "string",
+                  "example": "Mon, 14 Oct 2024 04:21:24 GMT"
+                }
+              },
+              "server": {
+                "schema": {
+                  "type": "string",
+                  "example": "uvicorn"
+                }
+              },
+              "x-trace-id": {
+                "schema": {
+                  "type": "string",
+                  "example": "ac14888e-d56d-46e1-83cc-a408c87d32d0"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "ERR011"
+                        },
+                        "failureReason": {
+                          "type": "string",
+                          "example": "input-params-invalid"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Value error, allowed payment modes : ['Internet Banking', 'UPI', 'Debit Card', 'Credit Card', 'Wallet']: paymentDetails.mode"
+                        }
+                      }
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "ac14888e-d56d-46e1-83cc-a408c87d32d0"
+                    }
+                  }
+                },
+                "examples": {
+                  "422": {
+                    "value": {
+                      "error": {
+                        "code": "ERR011",
+                        "failureReason": "input-params-invalid",
+                        "message": "Value error, allowed payment modes : ['Internet Banking', 'UPI', 'Debit Card', 'Credit Card', 'Wallet']: paymentDetails.mode"
+                      },
+                      "success": false,
+                      "trace_id": "ac14888e-d56d-46e1-83cc-a408c87d32d0"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Upstream API Connectivity Error",
+            "headers": {
+              "content-length": {
+                "schema": {
+                  "type": "string",
+                  "example": "183"
+                }
+              },
+              "date": {
+                "schema": {
+                  "type": "string",
+                  "example": "Mon, 14 Oct 2024 04:22:39 GMT"
+                }
+              },
+              "server": {
+                "schema": {
+                  "type": "string",
+                  "example": "uvicorn"
+                }
+              },
+              "x-trace-id": {
+                "schema": {
+                  "type": "string",
+                  "example": "45c7e24c-68c2-46ab-84fc-fb2b7fe5b02b"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "ERR009"
+                        },
+                        "failureReason": {
+                          "type": "string",
+                          "example": "invalid-instance-id"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Invalid Product Instance ID: 91b09564-c250-4823-a262-7464c171974eaa"
+                        }
+                      }
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "8ed9fff1-19fb-4ce5-8072-22b02a314d1f"
+                    }
+                  }
+                },
+                "examples": {
+                  "400": {
+                    "value": {
+                      "error": {
+                        "code": "ERR999",
+                        "failureReason": "upstream-connectivity-error",
+                        "message": "Upstream API Connectivity Error"
+                      },
+                      "success": false,
+                      "trace_id": "45c7e24c-68c2-46ab-84fc-fb2b7fe5b02b"
+                    }
+                  },
+                  "500": {
+                    "value": {
+                      "error": {
+                        "code": "ERR005",
+                        "failureReason": "duplicate-payment-ref-id",
+                        "message": "Duplicate Payment Reference ID : TEST6291DD4004750702202402"
+                      },
+                      "success": false,
+                      "trace_id": "3d7bfc34-0f80-43c2-b103-38633bb74f8b"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-PRODUCT-INSTANCE-ID",
+            "required": true,
+            "description": "Unique identifier provided by Setu that represents your product instance.",
+            "example": "b7e2c9a1-5d4f-4c8e-9f3a-2a1b6c7d8e9f",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "description": "Bearer token for authorization. Format: 'Bearer {token}' where {token} is access token recieved from token API.",
+            "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/recharge/status": {
+      "post": {
+        "tags": [
+          "Recharge"
+        ],
+        "summary": "API to check the status of a prepaid recharge transaction",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "paymentRefId"
+                ],
+                "properties": {
+                  "paymentRefId": {
+                    "type": "string",
+                    "example": "TEST62XD4XX04750702202402",
+                    "description": "Reference ID for the payment transaction whose status is being queried"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "trace_id"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true,
+                      "description": "Status of API call"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "example": null,
+                          "description": "Error details if any, otherwise null",
+                          "nullable": true
+                        },
+                        "details": {
+                          "type": "object",
+                          "properties": {
+                            "mobile_number": {
+                              "type": "string",
+                              "example": "7066573353",
+                              "description": "Mobile number associated with the transaction"
+                            },
+                            "provider": {
+                              "type": "string",
+                              "example": "vi",
+                              "description": "Provider name"
+                            },
+                            "service_type": {
+                              "type": "string",
+                              "example": "M",
+                              "description": "Represents the service type. Always set to 'M' for Mobile."
+                            },
+                            "is_postpaid": {
+                              "type": "boolean",
+                              "example": false,
+                              "description": "Indicates if the mobile number is postpaid"
+                            },
+                            "is_special": {
+                              "type": "boolean",
+                              "example": false,
+                              "description": "Indicates if this is a special service"
+                            }
+                          },
+                          "description": "Additional details about the recharge"
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "example": 1900,
+                          "description": "Recharge amount in paise"
+                        },
+                        "transactionRefId": {
+                          "type": "string",
+                          "example": "CYJSTPM37695672",
+                          "description": "Unique reference ID for the transaction"
+                        },
+                        "status": {
+                          "type": "string",
+                          "example": "Successful",
+                          "description": "Status of the recharge transaction.\n\nPossible values:\n- `Successful`\n- `Processing`\n- `Failure`"
+                        },
+                        "operatorRefId": {
+                          "type": "string",
+                          "example": "F3MV358Q19",
+                          "description": "Reference ID provided by the operator"
+                        }
+                      },
+                      "description": "Details of the recharge transaction"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "cu7it2r6nmjg00e34e8g",
+                      "description": "Identifier associated with this response for debugging purposes"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Ok"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "error",
+                    "trace_id"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message",
+                        "failureReason"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "ERR009"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Invalid Product Instance ID: "
+                        },
+                        "failureReason": {
+                          "type": "string",
+                          "example": "invalid-instance-id"
+                        }
+                      }
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "d1m1kslcjsji7vn3b5vg"
+                    }
+                  }
+                },
+                "examples": {
+                  "invalid-instance-id": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "ERR009",
+                        "message": "Invalid Product Instance ID: b7e2c9a1-5d4f-4c8e-9f3a-2a1b6c7d8e9f",
+                        "failureReason": "invalid-instance-id"
+                      },
+                      "trace_id": "d1m1kslcjsji7vn3b5vg"
+                    }
+                  },
+                  "invalid-txn-ref-id": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "ERR003",
+                        "message": "Invalid Transaction Reference ID : TEST6291DD4X0475X70C2S2402",
+                        "failureReason": "invalid-txn-ref-id"
+                      },
+                      "trace_id": "d1m1shsd7qs2b5gblnag"
+                    }
+                  },
+                  "input-params-invalid": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "ERR011",
+                        "message": "Value error, Invalid input: 'paymentRefId' should be alphanumeric: paymentRefId",
+                        "failureReason": "input-params-invalid"
+                      },
+                      "trace_id": "d1m1uisd7qs2b5gblndg"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "error",
+                    "trace_id"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message",
+                        "failureReason"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "ERR100"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Internal Server Error"
+                        },
+                        "failureReason": {
+                          "type": "string",
+                          "example": "internal-server-error"
+                        }
+                      }
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "d1m1us4d7qs2b5gblne0"
+                    }
+                  }
+                },
+                "examples": {
+                  "internal-server-error": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "ERR100",
+                        "message": "Internal Server Error",
+                        "failureReason": "internal-server-error"
+                      },
+                      "trace_id": "d1m1us4d7qs2b5gblne0"
+                    }
+                  },
+                  "upstream-connectivity-error": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "ERR999",
+                        "message": "Upstream API Connectivity Error",
+                        "failureReason": "upstream-connectivity-error"
+                      },
+                      "trace_id": "d1m1us4d7qs2b5gblne0"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-PRODUCT-INSTANCE-ID",
+            "required": true,
+            "description": "Unique identifier provided by Setu that represents your product instance.",
+            "example": "b7e2c9a1-5d4f-4c8e-9f3a-2a1b6c7d8e9f",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "description": "Bearer token for authorization. Format: 'Bearer {token}' where {token} is access token recieved from token API.",
+            "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/recharge/validate": {
+      "post": {
+        "tags": [
+          "Recharge"
+        ],
+        "summary": "API to validate a prepaid recharge request for a mobile number",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "customer",
+                  "paymentDetails"
+                ],
+                "properties": {
+                  "customer": {
+                    "type": "object",
+                    "required": [
+                      "billParameters",
+                      "mobile"
+                    ],
+                    "properties": {
+                      "billParameters": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "name",
+                            "value"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "example": "Mobile Number",
+                              "description": "The display name of the parameter."
+                            },
+                            "value": {
+                              "type": "string",
+                              "example": "7975766912",
+                              "description": "The value of the customer mobile number or related info like Operator and Location."
+                            }
+                          }
+                        },
+                        "description": "Parameters for the recharge validation, including Mobile Number, Operator, and Location.",
+                        "example": [
+                          {
+                            "name": "Mobile Number",
+                            "value": "7975766912"
+                          },
+                          {
+                            "name": "Operator",
+                            "value": "jio"
+                          },
+                          {
+                            "name": "Location",
+                            "value": "Himachal Pradesh"
+                          }
+                        ]
+                      },
+                      "mobile": {
+                        "type": "string",
+                        "example": "7566628882",
+                        "description": "The mobile number initiating the recharge"
+                      }
+                    },
+                    "description": "Details needed for identifying the customer and the recharge validation"
+                  },
+                  "paymentDetails": {
+                    "type": "object",
+                    "required": [
+                      "amount"
+                    ],
+                    "properties": {
+                      "amount": {
+                        "type": "number",
+                        "example": 1100,
+                        "description": "Recharge amount in paise (1/100 of a rupee). Must be a positive integer value representing the amount in paise."
+                      }
+                    },
+                    "description": "Details of the payment for the recharge validation"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "trace_id"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true,
+                      "description": "Status of API call"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "$ref": "#/components/schemas/ValidationError",
+                          "nullable": true,
+                          "description": "Error details if any, otherwise null"
+                        },
+                        "details": {
+                          "type": "object",
+                          "properties": {
+                            "mobile_number": {
+                              "type": "string",
+                              "example": "7249649345",
+                              "description": "Mobile number associated with the validation"
+                            },
+                            "provider": {
+                              "type": "string",
+                              "example": "Airtel",
+                              "description": "Provider name(Airtel, Jio, Vi, BSNL, MTNL)"
+                            },
+                            "service_type": {
+                              "type": "string",
+                              "example": "M",
+                              "description": "Represents the service type. Always set to `M` for Mobile recharge."
+                            },
+                            "is_special": {
+                              "type": "boolean",
+                              "example": false,
+                              "description": "Indicates if this is a special service"
+                            }
+                          },
+                          "description": "Additional details about the recharge validation"
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "example": 2200,
+                          "description": "Recharge amount in paise"
+                        },
+                        "ValidationRefNo": {
+                          "type": "string",
+                          "example": "LXMREN493393852",
+                          "description": "Unique validation reference number for the transaction"
+                        },
+                        "status": {
+                          "type": "string",
+                          "example": "Successful",
+                          "description": "Status of the recharge validation. Possible values: `Validation Successful`, `Validation Failed`"
+                        }
+                      },
+                      "description": "Details of the recharge validation"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "0466a81f4d4a1c336dcbc",
+                      "description": "Identifier associated with this response for debugging purposes"
+                    }
+                  }
+                },
+                "examples": {
+                  "validation-success": {
+                    "value": {
+                      "data": {
+                        "error": null,
+                        "details": {
+                          "mobile_number": "7249649345",
+                          "provider": "Airtel",
+                          "service_type": "M",
+                          "is_special": false
+                        },
+                        "amount": 2200,
+                        "ValidationRefNo": "LXMREN493393852",
+                        "status": "Validation Successful"
+                      },
+                      "trace_id": "0466a81f4d4a1c336dcbc",
+                      "success": true
+                    }
+                  },
+                  "invalid-amount": {
+                    "value": {
+                      "data": {
+                        "error": {
+                          "code": "2",
+                          "message": "Invalid Amount.",
+                          "failureReason": "Invalid Amount"
+                        },
+                        "details": {
+                          "mobile_number": "7249649345",
+                          "provider": "Airtel",
+                          "service_type": "M",
+                          "is_special": false
+                        },
+                        "amount": 150,
+                        "ValidationRefNo": "LVSYAHFY389555848",
+                        "status": "Validation Failed"
+                      },
+                      "trace_id": "d4kll8d2vl64uj1778m0",
+                      "success": true
+                    }
+                  },
+                  "amount-zero-failure": {
+                    "value": {
+                      "data": {
+                        "error": {
+                          "code": "4",
+                          "message": "Amount Less Or Equalto Zero",
+                          "failureReason": "Amount Less Or Equalto Zero"
+                        },
+                        "details": {
+                          "mobile_number": "7249649345",
+                          "provider": "Airtel",
+                          "service_type": "M",
+                          "is_special": false
+                        },
+                        "amount": 0,
+                        "ValidationRefNo": "LVSYTNLY389512894",
+                        "status": "Validation Failed"
+                      },
+                      "trace_id": "d4klbe52vl649l2047sg",
+                      "success": true
+                    }
+                  },
+                  "operator-internal-processing-error": {
+                    "value": {
+                      "data": {
+                        "error": {
+                          "code": "2",
+                          "message": "Operator Internal processing error",
+                          "failureReason": "Operator Internal processing error"
+                        },
+                        "details": {
+                          "mobile_number": "7249649345",
+                          "provider": "Airtel",
+                          "service_type": "M",
+                          "is_special": false
+                        },
+                        "amount": 0,
+                        "ValidationRefNo": "LVSYTNLY389516789",
+                        "status": "Validation Failed"
+                      },
+                      "trace_id": "d4kll8d2vl64uj1778m0",
+                      "success": true
+                    }
+                  },
+                  "error-in-validation-api-call": {
+                    "value": {
+                      "data": {
+                        "error": {
+                          "code": "1",
+                          "message": "Error in Validation API call",
+                          "failureReason": "Error in Validation API call"
+                        },
+                        "details": {
+                          "mobile_number": "7249649345",
+                          "provider": "Airtel",
+                          "service_type": "M",
+                          "is_special": false
+                        },
+                        "amount": 0,
+                        "ValidationRefNo": "LVSYTNLY389516789",
+                        "status": "Validation Failed"
+                      },
+                      "trace_id": "d4kll8d2vl64uj1778m0",
+                      "success": true
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Ok"
+          },
+          "400": {
+            "description": "Bad Request - Missing Required Parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "ERR011"
+                        },
+                        "failureReason": {
+                          "type": "string",
+                          "example": "input-params-missing"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Missing required parameters: ['Mobile Number', 'Operator', 'Location']"
+                        }
+                      }
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "TRACE-1234567890"
+                    }
+                  }
+                },
+                "examples": {
+                  "missing-params": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "ERR011",
+                        "message": "Missing required parameters: ['Mobile Number', 'Operator', 'Location']",
+                        "failureReason": "input-params-missing"
+                      },
+                      "trace_id": "TRACE-1234567890"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid Request Parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "ERR011"
+                        },
+                        "failureReason": {
+                          "type": "string",
+                          "example": "input-params-invalid"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Invalid operator name"
+                        }
+                      }
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "ac14888e-d56d-46e1-83cc-a408c87d32d0"
+                    }
+                  }
+                },
+                "examples": {
+                  "invalid-params": {
+                    "value": {
+                      "error": {
+                        "code": "ERR011",
+                        "failureReason": "input-params-invalid",
+                        "message": "Invalid operator name"
+                      },
+                      "success": false,
+                      "trace_id": "ac14888e-d56d-46e1-83cc-a408c87d32d0"
+                    }
+                  },
+                  "invalid-payment-mode": {
+                    "value": {
+                      "error": {
+                        "code": "ERR011",
+                        "message": "Value error, allowed payment modes : ['Internet Banking', 'UPI', 'Debit Card', 'Credit Card', 'Wallet']: paymentDetails.mode",
+                        "failureReason": "input-params-invalid"
+                      },
+                      "success": false,
+                      "trace_id": "ac14888e-d56d-46e1-83cc-a408c87d32d0"
+                    }
+                  },
+                  "invalid-instance-id": {
+                    "value": {
+                      "error": {
+                        "code": "ERR009",
+                        "message": "Invalid Product Instance ID: 91b09564-c250-4823-a262-7464c171974eaa",
+                        "failureReason": "invalid-instance-id"
+                      },
+                      "success": false,
+                      "trace_id": "8ed9fff1-19fb-4ce5-8072-22b02a314d1f"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Upstream API Connectivity Error",
+            "headers": {
+              "content-length": {
+                "schema": {
+                  "type": "string",
+                  "example": "183"
+                }
+              },
+              "date": {
+                "schema": {
+                  "type": "string",
+                  "example": "Mon, 14 Oct 2024 04:22:39 GMT"
+                }
+              },
+              "server": {
+                "schema": {
+                  "type": "string",
+                  "example": "uvicorn"
+                }
+              },
+              "x-trace-id": {
+                "schema": {
+                  "type": "string",
+                  "example": "45c7e24c-68c2-46ab-84fc-fb2b7fe5b02b"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "ERR999"
+                        },
+                        "failureReason": {
+                          "type": "string",
+                          "example": "upstream-connectivity-error"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Upstream API Connectivity Error"
+                        }
+                      }
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "45c7e24c-68c2-46ab-84fc-fb2b7fe5b02b"
+                    }
+                  }
+                },
+                "examples": {
+                  "upstream-connectivity-error": {
+                    "value": {
+                      "error": {
+                        "code": "ERR999",
+                        "failureReason": "upstream-connectivity-error",
+                        "message": "Upstream API Connectivity Error"
+                      },
+                      "success": false,
+                      "trace_id": "45c7e24c-68c2-46ab-84fc-fb2b7fe5b02b"
+                    }
+                  },
+                  "duplicate-payment-ref-id": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "ERR005",
+                        "message": "Duplicate Payment Reference ID : TEST6291DD4004750702202402",
+                        "failureReason": "duplicate-payment-ref-id"
+                      },
+                      "trace_id": "3d7bfc34-0f80-43c2-b103-38633bb74f8b"
+                    }
+                  },
+                  "invalid-instance-id": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "ERR009",
+                        "message": "Invalid Product Instance ID: 91b09564-c250-4823-a262-7464c171974eaa",
+                        "failureReason": "invalid-instance-id"
+                      },
+                      "trace_id": "8ed9fff1-19fb-4ce5-8072-22b02a314d1f"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-PRODUCT-INSTANCE-ID",
+            "required": true,
+            "description": "Unique identifier provided by Setu that represents your product instance.",
+            "example": "b7e2c9a1-5d4f-4c8e-9f3a-2a1b6c7d8e9f",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "description": "Bearer token for authorization. Format: 'Bearer {token}' where {token} is access token recieved from token API.",
+            "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/wallet/balance": {
+      "get": {
+        "tags": [
+          "Wallet"
+        ],
+        "summary": "API to fetch the balance of the wallet",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "data",
+                    "trace_id"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true,
+                      "description": "Status of the API call"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "balance": {
+                          "type": "number",
+                          "example": 1500.75,
+                          "description": "Current wallet balance available"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "example": "INR",
+                          "description": "Currency of the wallet balance"
+                        }
+                      },
+                      "description": "Details of the wallet balance"
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "example": "dMXpKMx4TBKsu8ro1559WeYZS21Og5",
+                      "description": "Identifier associated with this response for debug purposes"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Response containing the wallet balance details"
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "error",
+                    "trace_id"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message",
+                        "failureReason"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "ERR009"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Invalid Product Instance ID: "
+                        },
+                        "failureReason": {
+                          "type": "string",
+                          "example": "invalid-instance-id"
+                        }
+                      }
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "d1m1kslcjsji7vn3b5vg"
+                    }
+                  }
+                },
+                "examples": {
+                  "invalid-instance-id": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "ERR009",
+                        "message": "Invalid Product Instance ID: b7e2c9a1-5d4f-4c8e-9f3a-2a1b6c7d8e9f",
+                        "failureReason": "invalid-instance-id"
+                      },
+                      "trace_id": "d1m1kslcjsji7vn3b5vg"
+                    }
+                  },
+                  "balance-api-unavailable-in-uat": {
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "ERR012",
+                        "message": "Balance API is not available in UAT environment",
+                        "failureReason": "balance-api-unavailable-in-uat"
+                      },
+                      "trace_id": "d1m1j6kd7qs2b5gbln8g"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success",
+                    "error",
+                    "trace_id"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message",
+                        "failureReason"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "example": "ERR100"
+                        },
+                        "message": {
+                          "type": "string",
+                          "example": "Internal Server Error"
+                        },
+                        "failureReason": {
+                          "type": "string",
+                          "example": "internal-server-error"
+                        }
+                      }
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "example": "d1m1us4d7qs2b5gblne0"
+                    }
+                  }
+                },
+                "example": {
+                  "success": false,
+                  "error": {
+                    "code": "ERR100",
+                    "message": "Internal Server Error",
+                    "failureReason": "internal-server-error"
+                  },
+                  "trace_id": "d1m1us4d7qs2b5gblne0"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-PRODUCT-INSTANCE-ID",
+            "required": true,
+            "description": "Unique identifier provided by Setu that represents your product instance.",
+            "example": "b7e2c9a1-5d4f-4c8e-9f3a-2a1b6c7d8e9f",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Authorization",
+            "required": true,
+            "description": "Bearer token for authorization. Format: 'Bearer {token}' where {token} is access token recieved from token API.",
+            "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ValidationError": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "failureReason"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "1",
+            "description": "Validation error code"
+          },
+          "message": {
+            "type": "string",
+            "example": "Error in Validation API call Please try again",
+            "description": "Human-readable explanation of the error"
+          },
+          "failureReason": {
+            "type": "string",
+            "example": "Error in Validation API call Please try again",
+            "description": "Specific failure reason returned by the provider"
+          }
+        },
+        "description": "Error payload returned by the validation API"
+      },
+      "fetchTokenRequest": {
+        "type": "object",
+        "properties": {
+          "clientID": {
+            "type": "string",
+            "description": "clientID from the API key pair"
+          },
+          "secret": {
+            "type": "string",
+            "description": "secret from the API key pair"
+          }
+        },
+        "description": "Fetch Token API payload"
+      },
+      "fetchTokenResponse": {
+        "allOf": [
+          {
+            "required": [
+              "expiresIn",
+              "token"
+            ],
+            "type": "object",
+            "properties": {
+              "expiresIn": {
+                "type": "integer",
+                "description": "Token expiry duration in seconds"
+              },
+              "token": {
+                "type": "string",
+                "description": "Token to be used in subsequent requests"
+              }
+            }
+          },
+          {
+            "required": [
+              "success",
+              "traceId"
+            ],
+            "type": "object",
+            "properties": {
+              "success": {
+                "type": "boolean",
+                "example": true
+              },
+              "traceId": {
+                "type": "string",
+                "example": "C3SFG0O6N88R6UI7EQ"
+              }
+            }
+          }
+        ]
+      },
+      "successAndTracerDetails": {
+        "required": [
+          "success",
+          "traceId"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "traceId": {
+            "type": "string",
+            "example": "C3SFG0O6N88R6UI7EQ"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "Production": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://accountservice.setu.co/v1/users/login",
+            "scopes": {
+              "cou:wl_partner": "Required scope"
+            }
+          }
+        }
+      },
+      "Sandbox": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://accountservice.setu.co/v1/users/login",
+            "scopes": {
+              "cou:wl_partner": "Required scope"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-original-swagger-version": "2.0"
+}

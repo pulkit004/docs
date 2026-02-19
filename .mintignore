@@ -5,3 +5,10 @@
 # Draft content
 drafts/
 *.draft.mdx
+
+# Migration artifacts (reports, plans, reference docs)
+migration-reports/
+product-registry.yaml
+
+# Project files
+CLAUDE.md

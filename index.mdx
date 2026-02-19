@@ -1,97 +1,59 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: Setu Documentation
+description: APIs for payments, data verification, and financial infrastructure
 ---
 
-## Setting up
+# Welcome to Setu Docs
 
-Get your documentation site up and running in minutes.
+Setu provides APIs for payments, data verification, and financial infrastructure. Browse our guides or explore the interactive API playground.
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+## Payments
 
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={3}>
+  <Card title="BBPS BillCollect" href="/payments/bbps/overview">
+    Accept bill payments via Bharat BillPay
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="BBPS BillPay" href="/payments/billpay/overview">
+    Pay bills on behalf of your customers
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="UPI DeepLinks" href="/payments/upi-deeplinks/overview">
+    Collect payments using UPI payment links
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="UPI Setu (UMAP)" href="/payments/umap/overview">
+    Full-stack UPI infrastructure for payments and mandates
   </Card>
-</Columns>
+  <Card title="WhatsApp Collect" href="/payments/whatsapp-collect/overview">
+    Collect payments over WhatsApp
+  </Card>
+</CardGroup>
 
-## Create beautiful pages
+## Data
 
-Everything you need to create world-class documentation.
+<CardGroup cols={3}>
+  <Card title="Account Aggregator" href="/data/account-aggregator/overview">
+    Fetch consented financial data via AA framework
+  </Card>
+  <Card title="KYC" href="/data/kyc/overview">
+    Identity verification suite
+  </Card>
+  <Card title="Aadhaar eSign" href="/data/esign/overview">
+    Aadhaar-based electronic signatures
+  </Card>
+  <Card title="Insights" href="/data/insights/overview">
+    Bank statement analysis and credit insights
+  </Card>
+  <Card title="DigiLocker" href="/data/digilocker/overview">
+    Pull verified documents from DigiLocker
+  </Card>
+  <Card title="Bank Account Verification" href="/data/bav/penny-drop/quickstart">
+    Verify bank accounts via penny drop or reverse penny drop
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Dev Tools
 
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<CardGroup cols={2}>
+  <Card title="The Bridge" href="/dev-tools/bridge/overview">
+    Dashboard for managing products, configurations, and API keys
+  </Card>
+</CardGroup>

@@ -1,0 +1,507 @@
+---
+sidebar_title: Flexible eSign guide
+page_title: Integration guide with flexible signature coordinates
+order: 4
+visible_in_sidebar: true
+---
+
+## Signing config creation
+
+The signing config is a JSON that specifies on which pages and at what coordinates the specific user has to sign. The size of the signer's rectangle.
+
+-   Signing config allows you to sign at multiple places on same page.
+-   Sign at multiple places on different pages.
+-   Sign at any coordinate on a page.
+
+### Understanding the config schema
+
+```json
+{
+  "signers": [
+    {
+      "optional": false,
+      "signRectangles": [
+        {
+          "coordinate": {
+            "lowerLeftX": 402,
+            "lowerLeftY": 53,
+            "upperRightX": 542,
+            "upperRightY": 93
+          },
+          "pages": [0,1]
+        },
+        {
+          "coordinate": {
+            "lowerLeftX": 358,
+            "lowerLeftY": 232,
+            "upperRightX": 498.53009106595096,
+            "upperRightY": 272.52901734104046
+          },
+          "pages": [2]
+        }
+      ]
+    }
+  ]
+}
+```
+
+-   The signers array specifies the config for each signer. Each signer config has information about what pages and coordinates the specific signer has to sign.
+-   The above example indicates there is one signer. Who should sign at `(x1:402, y1:53, x2:542, y2:93)` on pages 0 and 1. Assuming starting index as 0. On coordinate `(x1:358, y1:232, x2:498.53, y2:272)` on page 2.
+-   The coordinates are the lower left and upper right of the diagonal of the sign rectangle.
+-   The config can be used to get flexible configurations like one signer signs on multiple places on the same page with multiple signers in the overall configuration.
+-   The `optional` field indicates whether the sign by that signer is required for completion of document.
+
+<hr class="tertiary" />
+
+### Examples
+
+#### Multiple signers, different pages and same coordinates
+
+<Tip>
+    Signer 1 signs at <code>(x1:402, y1:53, x2:542, y2:93)</code> on pages 0 and
+    1.
+    <br />
+    <br />
+    Signers 2 signs at <code>(x1:402, y1:53, x2:542, y2: 93)</code> on pages 2 and
+    3.
+</Tip>
+
+<br />
+
+```json
+{
+  "signers": [
+    {
+      "optional": false,
+      "signRectangles": [
+        {
+          "coordinate": {
+            "lowerLeftX": 402,
+            "lowerLeftY": 53,
+            "upperRightX": 542,
+            "upperRightY": 93
+          },
+          "pages": [0,1]
+        }
+      ]
+    },
+    {
+      "optional": false,
+      "signRectangles": [
+        {
+          "coordinate": {
+            "lowerLeftX": 402,
+            "lowerLeftY": 53,
+            "upperRightX": 542,
+            "upperRightY": 93
+          },
+          "pages": [2,3]
+        }
+      ]
+    }
+  ]
+}
+```
+
+<br />
+
+<hr class="tertiary" />
+
+#### Multiple signers and one signer signs in multiple places on the same page
+
+<Tip>
+    Signer 1 signs at <code>(x1:402, y1:53, x2:542, y2:93)</code> on pages 0 and
+    1.
+    <br />
+    <br />
+    Signer 1 signs at <code>(x1:358, y1:232, x2:498, y2:272)</code> on pages 0 and
+    1.
+    <br />
+    <br />
+    Signer 2 signs at <code>(x1:402, y1: 53, x2: 542, y2:93)</code> on pages 2
+    and 3.
+</Tip>
+
+<br/>
+
+```json
+{
+  "signers": [
+    {
+      "optional": false,
+      "signRectangles": [
+        {
+          "coordinate": {
+            "lowerLeftX": 402,
+            "lowerLeftY": 53,
+            "upperRightX": 542,
+            "upperRightY": 93
+          },
+          "pages": [0,1]
+        },
+        {
+          "coordinate": {
+            "lowerLeftX": 358,
+            "lowerLeftY": 232,
+            "upperRightX": 498,
+            "upperRightY": 272
+          },
+          "pages": [0,1]
+        }
+      ]
+    },
+    {
+      "optional": false,
+      "signRectangles": [
+        {
+          "coordinate": {
+            "lowerLeftX": 402,
+            "lowerLeftY": 53,
+            "upperRightX": 542,
+            "upperRightY": 93
+          },
+          "pages": [2,3]
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Upload signing config
+
+<Tip>
+  <code>configId</code> is an optional UUID parameter. If passed, the config 
+  will be created with the same ID. If not passed, a new <code>configId</code> will 
+  be generated automatically.
+</Tip>
+
+
+#### 200
+
+                            <p>
+                                `SUCCESS` Setu has
+                                processed your request successfully.
+                            </p>
+                            <hr />
+                            <h5>Request</h5>
+```json
+POST /api/signature/config
+                                
+{
+    "configId": "825169c7-08a4-4739-94d5-0d8c4ef5e4f1", // Optional
+    "signers": [
+        {
+            "optional": false,
+            "signRectangles": [
+                {
+                    "coordinate": {
+                        "lowerLeftX": 402,
+                        "lowerLeftY": 53,
+                        "upperRightX": 542,
+                        "upperRightY": 93
+                    },
+                    "pages": [0, 1]
+                },
+                {
+                    "coordinate": {
+                        "lowerLeftX": 358,
+                        "lowerLeftY": 232,
+                        "upperRightX": 498.53009106595096,
+                        "upperRightY": 272.52901734104046
+                    },
+                    "pages": [2]
+                }
+            ]
+        }
+    ]
+}
+```
+                            <hr />
+                            <h5>Response</h5>
+                            <p>You will get the following details—</p>
+                            <ul>
+                                <li>
+                                    Unique configId <code>id</code> which can be
+                                    used to create signature request.
+                                </li>
+                                <li>
+                                    The same configId can be used across
+                                    multiple signature request using doc of one
+                                    type.
+                                </li>
+                            </ul>
+```json
+{
+    "configId": "825169c7-08a4-4739-94d5-0d8c4ef5e4f1",
+    "traceId": "5de9b52d-1252-409b-9bc5-063fa67f8191"
+}
+```
+
+## Update signing config
+
+<Tip>
+  The latest version of config will be used for signing the request, 
+  but you can view the previous versions of config using the configId.
+</Tip>
+
+
+#### 200
+
+                            <p>
+                                `SUCCESS` Setu has
+                                processed your request successfully.
+                            </p>
+                            <hr />
+                            <h5>Request</h5>
+```json
+PUT /api/signature/config
+                                
+{
+    "configId": "df9962aa-153e-410a-b98c-9aa351936fb3",
+    "config": {
+        "signers": [
+            {
+                "optional": false,
+                "signRectangles": [
+                    {
+                        "coordinate": {
+                            "lowerLeftX": 358,
+                            "lowerLeftY": 232,
+                            "upperRightX": 498.53009106595096,
+                            "upperRightY": 272.52901734104046
+                        },
+                        "pages": [
+                            2
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}
+```
+                            <hr />
+                            <h5>Response</h5>
+```json
+{
+    "configId": "df9962aa-153e-410a-b98c-9aa351936fb7",
+    "config": {
+        "signers": [
+            {
+                "optional": false,
+                "signRectangles": [
+                    {
+                        "coordinate": {
+                            "lowerLeftX": 358.0,
+                            "lowerLeftY": 232.0,
+                            "upperRightX": 498.53009106595096,
+                            "upperRightY": 272.52901734104046
+                        },
+                        "pages": [
+                            2
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "versionNo": 2,
+    "traceId": "1-671a2aad-7b1fd38704e5f1567083fcd3"
+}
+```
+                    "key": "2",
+
+#### 404
+
+                                <p>
+                                    `NOT FOUND` The configId does not exist.
+                                </p>
+                                <h5>Request</h5>
+```json
+PUT /api/signature/config
+                                
+{
+    "configId": "df9962aa-153e-410a-b98c-9aa351936fb3",
+    "config": {
+        "signers": [
+            {
+                "optional": false,
+                "signRectangles": [
+                    {
+                        "coordinate": {
+                            "lowerLeftX": 358,
+                            "lowerLeftY": 232,
+                            "upperRightX": 498.53009106595096,
+                            "upperRightY": 272.52901734104046
+                        },
+                        "pages": [
+                            2
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}
+```
+                                <hr />
+                                <h5>Response</h5>
+```json
+{
+    "error": {
+        "code": "config_id_not_found",
+        "detail": "Unable to find the resource",
+        "traceId": "1-671a2f9f-1ffab5482d801880634082e3"
+    }
+}
+```
+                    "key": "3",
+
+#### 500
+
+                                <p>
+                                    `INTERNAL SERVER ERROR` 
+                                     Setu has failed to process your request due to some 
+                                    error in code or an unreachable database.
+                                </p>
+                                <h5>Request</h5>
+```json
+PUT /api/signature/config
+                                
+{
+    "configId": "df9962aa-153e-410a-b98c-9aa351936fb3",
+    "config": {
+        "signers": [
+            {
+                "optional": false,
+                "signRectangles": [
+                    {
+                        "coordinate": {
+                            "lowerLeftX": 358,
+                            "lowerLeftY": 232,
+                            "upperRightX": 498.53009106595096,
+                            "upperRightY": 272.52901734104046
+                        },
+                        "pages": [
+                            2
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}
+```
+                                <hr />
+                                <h5>Response</h5>
+```json
+{
+    "error": {
+        "code": "unexpected_error",
+        "detail": "An internal server error has occurred",
+        "traceId": "72dbdc7b-ebcb-46f2-93b2-7a34e102ed32"
+    }
+}
+```
+
+## Get signing config
+
+
+#### 200
+
+                            <p>
+                                `SUCCESS` Setu has
+                                processed your request successfully.
+                            </p>
+                            <hr />
+                            <Tip>
+                                If the <code>versionNo</code> is not provided, 
+                                the latest version of the config will be 
+                                returned by default.
+                            </Tip>
+                            <h5>Request</h5>
+```json
+GET /api/signature/config/:configId/:versionNo
+```
+                            <hr />
+                            <h5>Response</h5>
+```json
+{
+    "configId": "df9962aa-153e-410a-b98c-9aa351936fb7",
+    "config": {
+        "signers": [
+            {
+                "optional": false,
+                "signRectangles": [
+                    {
+                        "coordinate": {
+                            "lowerLeftX": 358.0,
+                            "lowerLeftY": 232.0,
+                            "upperRightX": 498.53009106595096,
+                            "upperRightY": 272.52901734104046
+                        },
+                        "pages": [
+                            2
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "versionNo": 2,
+    "traceId": "1-671a2aad-7b1fd38704e5f1567083fcd3"
+}
+```
+                    "key": "2",
+
+#### 404
+
+                                <p>
+                                    `NOT FOUND` The configId or versionNo does not exist.
+                                </p>
+                                <h5>Request</h5>
+```json
+GET /api/signature/config/:configId/:versionNo
+```
+                                <hr />
+                                <h5>Response</h5>
+```json
+{
+    "error": {
+        "code": "config_id_not_found",
+        "detail": "Unable to find the resource",
+        "traceId": "1-671a2f9f-1ffab5482d801880634082e3"
+    }
+}
+```
+                    "key": "3",
+
+#### 500
+
+                                <p>
+                                    `INTERNAL SERVER ERROR` 
+                                     Setu has failed to process your request due to some 
+                                    error in code or an unreachable database.
+                                </p>
+                                <h5>Request</h5>
+```json
+GET /api/signature/config/:configId/:versionNo
+```
+                                <hr />
+                                <h5>Response</h5>
+```json
+{
+    "error": {
+        "code": "unexpected_error",
+        "detail": "An internal server error has occurred",
+        "traceId": "72dbdc7b-ebcb-46f2-93b2-7a34e102ed32"
+    }
+}
+```
+
+### Flow of API calls
+
+Read more about the flow of API calls <a href="/data/esign/quickstart">here</a>
+
+

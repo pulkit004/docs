@@ -1,0 +1,207 @@
+---
+sidebar_title: Sync API
+page_title: BAV Sync API integration
+order: 1
+visible_in_sidebar: true
+---
+
+## Sync API
+
+The following guide describes a sync API implementation for bank account verification. This lets you initiate a verification request and expect an immediate response on the status of the verification. Essentially, you will need the following API—
+
+- **Verify bank account**—This lets you initiate a verification request, and get verification status in response.
+
+Here are the URLs you would need for this integration—
+
+- Sandbox—`https://dg-sandbox.setu.co`
+- Production—`https://dg.setu.co`
+- Headers—Contact Setu for providing the credentials required to successfully call Setu APIs. This contains:
+  - `x-client-id`
+  - `x-client-secret`
+  - `x-product-instance-id`
+
+<Warning>
+  While this is a simpler implementation, the experience for your end customer
+  may be better handled with our 
+  <a href="/data/bav/penny-drop/api-integration/async">async APIs</a>, that let you
+  asynchronously fetch the status associated with a bank verification request. 
+  <br />
+  You can update the <code>pending</code> status on your UI , whenever the new status is available,
+  rather than letting your customer wait for a response on the UI.
+</Warning>
+
+<hr class="primary" />
+
+### Verify bank account
+
+Call this API to verify bank account of your customer. A quick explanation of the request params—
+
+- `ifsc` is the IFSC (Indian Financial System Code) of the bank branch, where the bank account is held.
+- `accountNumber` is the bank account number that has to be verified.
+
+While testing on Sandbox, you may use the following sample values—
+
+- Use ABCD0123456 (IFSC) and 1234567890 (account number) to get a successful verification response.
+- Use DCBA6543210 (IFSC) and 0987654321 (account number) to get a failed verification response.
+
+
+<Tabs>
+  <Tab title="200 — Account valid">
+
+              <p>
+                `SUCCESS` Your request contains a
+                valid <code>bank account</code> and Setu has processed your
+                request successfully.
+              </p>
+              <hr />
+              <h5>Request</h5>
+```json
+POST  /api/verify/ban 
+ 
+{ 
+  "ifsc": "CNRB0008517",  
+  "accountNumber": "8517129000033" 
+} 
+```
+              <hr />
+              <h5>Response</h5>
+```json
+{ 
+  "code": "BAV00", // BAV Code
+  "verification": "success", 
+  "message": "Account exists and is active.", 
+  "data": {
+    "name": "name of the account holder", 
+    "transactionReference": "120716373986",
+    "verifiedAt": "2017-08-28T09:36:18+00:00"
+  },
+  "id": "d9342684-1300-4fa8-8344-cc861a20a477",
+  "traceId": "..."
+} 
+```
+
+  </Tab>
+  <Tab title="200 — Account invalid">
+
+              <p>
+                `SUCCESS` Setu has processed your
+                request successfully, but the <code>bank account</code> does not
+                exist or is invalid.
+              </p>
+              <hr />
+              <h5>Request</h5>
+```json
+POST  /api/verify/ban 
+ 
+{ 
+  "ifsc": "CNRB0008517",  
+  "accountNumber": "8517129000033" 
+} 
+```
+              <hr />
+              <h5>Response</h5>
+```json
+{
+  "id": "d9342684-1300-4fa8-8344-cc861a20a488",
+  "code": "BAVM1",  // BAV Code
+  "verification": "failed", 
+  "message": "This account does not exist or is invalid." 
+  "traceId": "1-6539f833-6a8729291b16c0484c9dda86",
+} 
+```
+
+  </Tab>
+  <Tab title="500 — Server error">
+
+              <p>
+                `INTERNAL SERVER ERROR` Internal service error or upstream service failure while processing request
+              </p>
+              <hr />
+              <h5>Request</h5>
+```json
+POST  /api/verify/ban 
+ 
+{ 
+  "ifsc": "CNRB0008517",  
+  "accountNumber": "8517129000031" 
+} 
+```
+              <hr />
+              <h5>Response</h5>
+```json
+{
+   "id": "d9342684-1300-4fa8-8344-cc861a20a488",
+   "error": {
+      "code": "internal_server_error", // or upstream_service_error
+      "detail": "Internal Server Error, Please reach out to support along with the traceId.",
+      "traceId": "..."
+   }
+} 
+```
+  </Tab>
+</Tabs>
+
+##### BAV Codes
+
+|CODE|MESSAGE                                                          
+|----------|-----------------------------------------------------------------------
+|BAV1000   |BAV invalid state                                                      
+|BAV00     |Transaction approved                                                   
+|BAV03     |Invalid scheme type                                                    
+|BAV08     |CBS offline                                                            
+|BAV12     |Invalid transaction                                                    
+|BAV17     |Exceeds account limit                                                  
+|BAV19     |Duplicate reference number                                             
+|BAV20     |Invalid response code                                                  
+|BAV34     |Suspected fraud                                                        
+|BAV52     |Invalid account                                                        
+|BAV76     |Card-issuer timed out                                                  
+|BAV78     |Transfer limit exceeded                                                
+|BAV84     |Block operation failed.since a/c is closed/frozen                      
+|BAV91     |Transaction timeout                                                    
+|BAV92     |Invalid ifsc or no routing for institution/network                     
+|BAV94     |Duplicate transaction                                                  
+|BAVNF     |System malfunction                                                     
+|BAVCU     |Host (CBS) offline                                                     
+|BAVXF     |Invalid response code                                                  
+|BAVFLD    |Failed txn by beneficiary bank                                         
+|BAVIU     |Issuer node offline                                                    
+|BAVM0     |Verification successful but original credit transaction failed         
+|BAVM1     |Either ifsc or bank account is invalid                                 
+|BAVM2     |Amount limit exceeded                                                  
+|BAVM3     |Account blocked/frozen                                                 
+|BAVM4     |Nre account                                                            
+|BAVM5     |Account closed                                                         
+|BAVM6     |Limit exceeded for member bank                                         
+|BAVM7     |Transaction not permitted to account                                   
+|BAVM8     |Txn limit exeeded                                                      
+|BAVMI     |Customer tx. limit exceeded                                            
+|BAVMJ     |Invalid beneficiary IFSC or NBIN                                       
+|BAVMN     |Foreign inward remittance not allowed                                  
+|BAVMP     |Benificary bank not enable for P2A                                     
+|BAVMQ     |Transaction not allowed as invalid payment reference                   
+|BAVMS     |Transaction is declined as invalid account number                      
+|BAVREF    |Funds refunded by remitter bank                                        
+|BAVMT     |Transaction not allowed as general error                               
+|BAVMW     |Foreign inward remittance for P2P only                                 
+|BAV51     |Transaction unsuccessful due to an issue at the beneficiary bank's end.
+|BAVNC     |No connectivity with NPCI                                              
+|BAVNR     |Not registered                                                         
+|BAVRET    |Funds returned by beneficiary bank                                     
+|BAVRM1    |Remittor CBS timeout while a/c enquiry                                 
+|BAV1009   |Invalid amount                                                         
+|BAVXU     |Cut-off is in process (beneficiary)                                    
+|BAV1001   |Invalid tranaction type                                                
+|BAV1004   |Blank trace number                                                     
+|BAV1008   |Invalid bene IFSC                                                      
+|BAV1010   |Invalid amount                                                         
+|BAV1012   |Invalid response from imps switch                                      
+|BAV1013   |Duplicate trace id                                                     
+|BAV1014   |Invalid queryback trace number                                         
+|BAV1015   |No such transaction request enquery                                    
+|BAV1016   |Invalid sender mobile number                                           
+|BAV1017   |Invalid remitter name                                                  
+|BAV2000   |Upsteam error                                                          
+|BAV2001   |Internal error                                                         
+
+
